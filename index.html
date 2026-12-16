@@ -649,11 +649,17 @@
     <!-- JavaScript Application Logic -->
     <script>
         // =======================================================
-        // CONFIGURACIÓN PRINCIPAL (Ajusta estos 3 valores si lo necesitas)
+        // CONFIGURACIÓN PRINCIPAL
         // =======================================================
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCVCU5HRXE8YMfuwOCJCE4ZpqVvhwH5kqeFBH0QhSgW69V5e3a9UKHuJi794VMePBq/exec";
         const WHATSAPP_NUMBER = "584120000000"; // Reemplazar con el número oficial (sin + ni espacios)
         const IVA_MULTIPLIER = 1.16; // Cambia a 1 si los precios en Google Sheets ya incluyen IVA
+
+        // Categorías deshabilitadas (se ocultan tanto en el menú como sus productos en todo el catálogo)
+        const HIDDEN_CATEGORIES = [
+            'SERVICIO TECNICO',
+            'REFRIGERACION'
+        ];
 
         // =======================================================
         // ESTADO DE LA APLICACIÓN
@@ -679,6 +685,11 @@
                 .replace(/[\u0300-\u036f]/g, "");
         }
 
+        function isCategoryHidden(category) {
+            const norm = normalizeText(category);
+            return HIDDEN_CATEGORIES.some(hidden => normalizeText(hidden) === norm);
+        }
+
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -700,7 +711,6 @@
         function buildDriveImageUrl(urlOrId) {
             const str = String(urlOrId || '').trim();
             if (!str) return '';
-            // Si el Apps Script ya envió lh3.googleusercontent.com/d/ID, úsalo directo
             if (str.includes('lh3.googleusercontent.com')) return str;
             const id = extractDriveId(str);
             if (id) return `https://lh3.googleusercontent.com/d/${id}`;
@@ -731,8 +741,6 @@
             if (cat.includes('RED')) return 'fa-wifi';
             if (cat.includes('INCENDIO')) return 'fa-fire-extinguisher';
             if (cat.includes('TORNILL')) return 'fa-screwdriver';
-            if (cat.includes('REFRIG')) return 'fa-snowflake';
-            if (cat.includes('SERVICIO')) return 'fa-screwdriver-wrench';
             if (cat.includes('UPS') || cat.includes('PROTECTOR')) return 'fa-battery-three-quarters';
             return 'fa-microchip';
         }
@@ -828,7 +836,6 @@
             let stock = parseFloat(String(rawStock).replace(',', '.'));
             if (isNaN(stock)) stock = 0;
 
-            // Prioriza precio_formateado calculado por tu Apps Script
             const rawPrice = getField(['precioformateado', 'precio1', 'precio', 'valor', 'pvp', 'price']);
             const cleanPriceStr = String(rawPrice).replace(/[^0-9.,]/g, '').replace(',', '.');
             let basePrice = parseFloat(cleanPriceStr);
@@ -881,7 +888,8 @@
                         item.name.length > 1 &&
                         !item.name.toUpperCase().includes('SIN DESCRIPCION') &&
                         item.name !== '#N/A' &&
-                        item.price > 0
+                        item.price > 0 &&
+                        !isCategoryHidden(item.category)
                     );
 
                 products = parsed;
@@ -911,7 +919,6 @@
             }
         }
 
-        // Envía estadísticas a tu doPost sin bloquear la interfaz
         async function sendAnalytics(payload) {
             try {
                 const res = await fetch(APPS_SCRIPT_URL, {
@@ -920,9 +927,7 @@
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) return await res.json();
-            } catch (e) {
-                // Silencioso para no afectar la experiencia del usuario
-            }
+            } catch (e) {}
             return null;
         }
 
@@ -961,7 +966,12 @@
         // CATEGORÍAS Y RENDERIZADO DEL CATÁLOGO
         // =======================================================
         function updateDynamicCategories() {
-            const uniqueCats = [...new Set(products.map(p => normalizeText(p.category)).filter(Boolean))].sort();
+            const uniqueCats = [...new Set(
+                products
+                    .map(p => normalizeText(p.category))
+                    .filter(cat => cat && !isCategoryHidden(cat))
+            )].sort();
+
             const navList = document.getElementById('categories-nav-list');
             const selectEl = document.getElementById('filter-category-select');
 
@@ -996,6 +1006,7 @@
             const query = searchQuery.toLowerCase();
 
             return products.filter(p => {
+                if (isCategoryHidden(p.category)) return false;
                 const matchCat = activeCategory === 'todos' || normalizeText(p.category) === normalizeText(activeCategory);
                 const matchStock = !onlyInStock || p.stock > 0 || activeCategory === 'PORTON ELECTRICO';
                 const matchSearch = query === '' ||
