@@ -199,7 +199,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <ul id="categories-nav-list" class="flex items-center gap-2 py-2.5 text-xs font-bold text-slate-700 whitespace-nowrap">
                     <li>
-                        <button onclick="filterCategory('todos')" class="cat-pill bg-supplyBlue text-white px-4 py-2 rounded-full uppercase tracking-wide transition shadow-xs">
+                        <button data-category="todos" onclick="filterCategory('todos')" class="cat-pill bg-supplyBlue text-white ring-2 ring-supplyYellow shadow-sm px-4 py-2 rounded-full uppercase tracking-wide transition">
                             🔥 Más Visitados
                         </button>
                     </li>
@@ -1021,6 +1021,30 @@
         // =======================================================
         // CATEGORÍAS Y RENDERIZADO CON PAGINACIÓN
         // =======================================================
+        function syncCategoryPillsUI(scrollIntoView = false) {
+            const activeClasses = ['bg-supplyBlue', 'text-white', 'ring-2', 'ring-supplyYellow', 'shadow-sm'];
+            const inactiveClasses = ['bg-slate-100', 'text-slate-700', 'hover:bg-supplyBlue-soft', 'hover:text-supplyBlue'];
+
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                const rawCat = btn.dataset.category || 'todos';
+                const btnCat = rawCat === 'todos' ? 'todos' : normalizeText(rawCat);
+                const isActive = btnCat === activeCategory;
+
+                if (isActive) {
+                    btn.classList.remove(...inactiveClasses);
+                    btn.classList.add(...activeClasses);
+                    btn.setAttribute('aria-pressed', 'true');
+                    if (scrollIntoView) {
+                        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
+                } else {
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...inactiveClasses);
+                    btn.setAttribute('aria-pressed', 'false');
+                }
+            });
+        }
+
         function updateDynamicCategories() {
             const uniqueCats = [...new Set(
                 products
@@ -1034,18 +1058,19 @@
             if (navList) {
                 navList.innerHTML = `
                     <li>
-                        <button onclick="filterCategory('todos')" class="cat-pill ${activeCategory === 'todos' ? 'bg-supplyBlue text-white' : 'bg-slate-100 text-slate-700 hover:bg-supplyBlue-soft hover:text-supplyBlue'} px-4 py-2 rounded-full uppercase tracking-wide transition shadow-2xs">
+                        <button data-category="todos" onclick="filterCategory('todos')" class="cat-pill px-4 py-2 rounded-full uppercase tracking-wide transition">
                             🔥 Más Visitados
                         </button>
                     </li>
                     ${uniqueCats.map(cat => `
                         <li>
-                            <button onclick="filterCategory('${cat.replace(/'/g, "\\'")}')" class="cat-pill ${normalizeText(activeCategory) === cat ? 'bg-supplyBlue text-white' : 'bg-slate-100 text-slate-700 hover:bg-supplyBlue-soft hover:text-supplyBlue'} px-4 py-2 rounded-full uppercase tracking-wide transition">
+                            <button data-category="${escapeHtml(cat)}" onclick="filterCategory(this.dataset.category)" class="cat-pill px-4 py-2 rounded-full uppercase tracking-wide transition">
                                 ${escapeHtml(cat)}
                             </button>
                         </li>
                     `).join('')}
                 `;
+                syncCategoryPillsUI(false);
             }
 
             if (selectEl) {
@@ -1319,21 +1344,7 @@
             const selectEl = document.getElementById('filter-category-select');
             if (selectEl) selectEl.value = activeCategory;
 
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                btn.classList.remove('bg-supplyBlue', 'text-white');
-                btn.classList.add('bg-slate-100', 'text-slate-700');
-
-                const onclickAttr = btn.getAttribute('onclick') || '';
-                const match = onclickAttr.match(/filterCategory\('([^']+)'\)/);
-                if (match) {
-                    const btnCat = match[1] === 'todos' ? 'todos' : normalizeText(match[1]);
-                    if (btnCat === activeCategory) {
-                        btn.classList.remove('bg-slate-100', 'text-slate-700');
-                        btn.classList.add('bg-supplyBlue', 'text-white');
-                    }
-                }
-            });
-
+            syncCategoryPillsUI(true);
             renderProducts();
             if (scrollToCatalog) {
                 document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
