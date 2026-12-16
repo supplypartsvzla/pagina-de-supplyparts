@@ -1104,4 +1104,471 @@
                 filtered.sort((a, b) => (b.clicks - a.clicks) || ((b.image ? 1 : 0) - (a.image ? 1 : 0)));
             }
 
-            resultsCount
+            resultsCount.textContent = `${filtered.length} Resultado${filtered.length === 1 ? '' : 's'}`;
+            sectionTitle.textContent = activeCategory === 'todos' ? '🔥 Productos Más Visitados' : activeCategory;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                loadMoreContainer.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const toShow = filtered.slice(0, visibleCount);
+
+            grid.innerHTML = toShow.map(product => {
+                const fallbackIcon = getCategoryIcon(product.category);
+                const stockBadgeClass = product.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600';
+                const stockLabel = product.stock > 0 ? `Stock: ${product.stock}` : 'Agotado';
+                const cardImg = getSizedImageUrl(product.image, 500);
+                const backupImg = getDriveFallbackUrl(product.image, 500);
+                const safeName = escapeHtml(product.name);
+                const safeCode = escapeHtml(product.code);
+                const safeCat = escapeHtml(product.category);
+
+                const visualContent = cardImg
+                    ? `<img src="${escapeHtml(cardImg)}" alt="${safeName}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
+                       <div style="display:none" class="w-16 h-16 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-3xl shadow-sm">
+                           <i class="fa-solid ${fallbackIcon}"></i>
+                       </div>`
+                    : `<div class="w-16 h-16 rounded-2xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition-transform">
+                           <i class="fa-solid ${fallbackIcon}"></i>
+                       </div>
+                       <span class="mt-2 text-[10px] font-extrabold uppercase tracking-wider text-supplyBlue bg-supplyBlue-soft px-2.5 py-0.5 rounded-full">
+                           ${safeCat}
+                       </span>`;
+
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between card-hover relative group">
+                    <div onclick="openProductModal(${product.id})" class="cursor-pointer">
+                        <div class="h-44 rounded-xl bg-white border border-dashed border-slate-200 flex flex-col items-center justify-center relative overflow-hidden mb-3.5">
+                            <span class="absolute top-2 left-2 z-10 ${stockBadgeClass} text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-2xs">
+                                ${stockLabel}
+                            </span>
+                            ${product.warranty ? `<span class="absolute top-2 right-2 z-10 bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md">${escapeHtml(product.warranty)}</span>` : ''}
+                            ${visualContent}
+                        </div>
+
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-mono text-slate-400">Cód: ${safeCode}</span>
+                            <span class="text-[10px] font-bold text-supplyBlue/70 uppercase truncate max-w-[130px]">${safeCat}</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-slate-900 text-sm uppercase leading-snug line-clamp-2 group-hover:text-supplyBlue transition" title="${safeName}">
+                            ${safeName}
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1.5">
+                            ${product.model ? escapeHtml(product.model) + '<br>' : ''}Unidad: ${escapeHtml(product.unit)}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <div class="flex items-baseline justify-between mb-3">
+                            <span class="font-display font-black text-xl text-supplyBlue">
+                                ${formatPrice(product.price)}
+                            </span>
+                            <button onclick="openProductModal(${product.id})" class="text-[11px] font-bold text-slate-400 hover:text-supplyBlue transition">
+                                Ver ficha →
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button 
+                                onclick="quoteSingleWhatsApp(${product.id})"
+                                class="flex-1 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-2xs active:scale-95">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>Cotizar</span>
+                            </button>
+                            <button 
+                                onclick="addToCart(${product.id})"
+                                title="Agregar a lista de cotización"
+                                class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center active:scale-95">
+                                <i class="fa-solid fa-cart-plus text-supplyYellow"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            const remaining = filtered.length - toShow.length;
+            if (remaining > 0) {
+                loadMoreContainer.classList.remove('hidden');
+                loadMoreText.textContent = `Cargar más productos (${remaining} restantes)`;
+            } else {
+                loadMoreContainer.classList.add('hidden');
+            }
+        }
+
+        // =======================================================
+        // MODAL DE FICHA TÉCNICA Y VISOR HD FULLSCREEN
+        // =======================================================
+        function openProductModal(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+
+            const modal = document.getElementById('product-modal');
+            const body = document.getElementById('product-modal-body');
+            const fallbackIcon = getCategoryIcon(p.category);
+            const hdImg = getSizedImageUrl(p.image, 1600);
+            const backupImg = getDriveFallbackUrl(p.image, 1200);
+            const safeName = escapeHtml(p.name);
+            const specLines = (p.specs || '')
+                .split(/\*+/)
+                .map(s => s.replace(/^,\s*|\s*,$/g, '').trim())
+                .filter(Boolean);
+
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center min-h-[240px] relative group">
+                        <span class="absolute top-3 left-3 z-10 ${p.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                            ${p.stock > 0 ? 'Stock: ' + p.stock : 'Agotado'}
+                        </span>
+                        ${hdImg 
+                            ? `<img src="${escapeHtml(hdImg)}" alt="${safeName}" referrerpolicy="no-referrer" onclick="openImageLightbox(${p.id})" title="Haz clic para ampliar en alta definición" class="max-h-64 object-contain cursor-zoom-in transition-transform duration-200 hover:scale-105" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
+                               <div style="display:none" class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>
+                               <button onclick="openImageLightbox(${p.id})" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-supplyBlue bg-white border border-slate-200 hover:border-supplyBlue px-3 py-1 rounded-full shadow-2xs transition">
+                                   <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar foto HD
+                               </button>`
+                            : `<div class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>`
+                        }
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="bg-supplyBlue-soft text-supplyBlue text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase">${escapeHtml(p.category)}</span>
+                            <span class="text-xs font-mono text-slate-400">Cód: ${escapeHtml(p.code)}</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-lg text-slate-900 uppercase leading-snug">${safeName}</h3>
+                        <div class="flex flex-wrap gap-3 text-xs text-slate-600">
+                            ${p.model ? `<span><strong>${escapeHtml(p.model)}</strong></span>` : ''}
+                            <span>Unidad: <strong>${escapeHtml(p.unit)}</strong></span>
+                            ${p.warranty ? `<span>Garantía: <strong class="text-emerald-700">${escapeHtml(p.warranty)}</strong></span>` : ''}
+                        </div>
+                        <div class="pt-2 border-t border-slate-100">
+                            <span class="font-display font-black text-3xl text-supplyBlue">${formatPrice(p.price)}</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">Tasa Oficial BCV</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 pt-2">
+                            <button onclick="quoteSingleWhatsApp(${p.id})" class="flex-1 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
+                                <i class="fa-brands fa-whatsapp text-lg"></i> Cotizar Ahora
+                            </button>
+                            <button onclick="addToCart(${p.id}); closeProductModal();" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-cart-plus text-supplyYellow"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                ${specLines.length > 0 ? `
+                    <div class="mt-6 pt-5 border-t border-slate-200">
+                        <h4 class="font-display font-bold text-sm text-supplyBlue uppercase tracking-wide mb-2.5">Especificaciones Técnicas</h4>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 list-disc pl-5">
+                            ${specLines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openImageLightbox(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p || !p.image) return;
+
+            const lightbox = document.getElementById('image-lightbox');
+            const img = document.getElementById('lightbox-img');
+            const caption = document.getElementById('lightbox-caption');
+
+            img.src = getSizedImageUrl(p.image, 1600);
+            img.alt = p.name;
+            caption.textContent = `${p.name} (Cód: ${p.code})`;
+
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+        }
+
+        function closeImageLightbox() {
+            const lightbox = document.getElementById('image-lightbox');
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+        }
+
+        document.getElementById('image-lightbox').addEventListener('click', closeImageLightbox);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeImageLightbox();
+                closeProductModal();
+            }
+        });
+
+        // =======================================================
+        // FILTROS Y BÚSQUEDA
+        // =======================================================
+        function filterCategory(cat, scrollToCatalog = false) {
+            activeCategory = cat === 'todos' ? 'todos' : normalizeText(cat);
+            visibleCount = PAGE_SIZE;
+            if (activeCategory !== 'todos') visitedCategories.add(activeCategory);
+
+            const selectEl = document.getElementById('filter-category-select');
+            if (selectEl) selectEl.value = activeCategory;
+
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.remove('bg-supplyBlue', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+
+                const onclickAttr = btn.getAttribute('onclick') || '';
+                const match = onclickAttr.match(/filterCategory\('([^']+)'\)/);
+                if (match) {
+                    const btnCat = match[1] === 'todos' ? 'todos' : normalizeText(match[1]);
+                    if (btnCat === activeCategory) {
+                        btn.classList.remove('bg-slate-100', 'text-slate-700');
+                        btn.classList.add('bg-supplyBlue', 'text-white');
+                    }
+                }
+            });
+
+            renderProducts();
+            if (scrollToCatalog) {
+                document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function runSearch(query) {
+            searchQuery = query;
+            visibleCount = PAGE_SIZE;
+            renderProducts();
+            document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+
+            if (query.length >= 3) {
+                const matches = products
+                    .filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.code.toLowerCase().includes(query.toLowerCase()))
+                    .slice(0, 5)
+                    .map(p => ({ codigo: p.code, descripcion: p.name, tieneStock: p.stock > 0 }));
+                if (matches.length > 0) {
+                    sendAnalytics({ action: 'search', products: matches });
+                }
+            }
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('search-input').value.trim();
+            document.getElementById('search-input-mobile').value = q;
+            runSearch(q);
+        }
+
+        function handleSearchMobile() {
+            const q = document.getElementById('search-input-mobile').value.trim();
+            document.getElementById('search-input').value = q;
+            runSearch(q);
+        }
+
+        document.getElementById('search-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleSearch();
+        });
+        document.getElementById('search-input-mobile').addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleSearchMobile();
+        });
+
+        function resetFilters() {
+            activeCategory = 'todos';
+            searchQuery = '';
+            visibleCount = PAGE_SIZE;
+            document.getElementById('filter-category-select').value = 'todos';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            filterCategory('todos');
+        }
+
+        // =======================================================
+        // CARRITO DE COTIZACIÓN
+        // =======================================================
+        function addHeroKitToCart() {
+            const kitId = 'KIT-HERO-CCTV';
+            const existing = cart.find(item => item.id === kitId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: kitId,
+                    code: 'KIT-CCTV-UPS',
+                    name: 'Kit CCTV 4 Cámaras HD + UPS 1000VA',
+                    category: 'CCTV',
+                    price: 118.00,
+                    image: '',
+                    qty: 1
+                });
+            }
+            updateCartBadge();
+            renderCart();
+            showToast('"Kit CCTV 4 Cámaras HD + UPS" agregado a tu cotización');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            updateCartBadge();
+            renderCart();
+            showToast(`"${product.name}" agregado a tu cotización`);
+        }
+
+        function updateQty(productId, delta) {
+            const item = cart.find(i => String(i.id) === String(productId));
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => String(i.id) !== String(productId));
+            }
+
+            updateCartBadge();
+            renderCart();
+        }
+
+        function updateCartBadge() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count').textContent = totalItems;
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('hidden');
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            const casheaEl = document.getElementById('cart-cashea-info');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                        </div>
+                        <p class="font-bold text-slate-700">Tu lista de cotización está vacía</p>
+                        <p class="text-xs text-slate-400 mt-1">Agrega equipos o materiales del catálogo para enviar tu pedido por WhatsApp.</p>
+                    </div>
+                `;
+                subtotalEl.textContent = formatPrice(0);
+                totalEl.textContent = formatPrice(0);
+                casheaEl.innerHTML = `Inicial Cashea (40%): <strong class="text-supplyBlue">${formatPrice(0)}</strong>`;
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            let totalUsd = 0;
+
+            container.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.qty;
+                totalUsd += itemTotal;
+                const fallbackIcon = getCategoryIcon(item.category);
+                const thumbImg = getSizedImageUrl(item.image, 150);
+                const idParam = typeof item.id === 'string' ? `'${item.id}'` : item.id;
+
+                return `
+                    <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+                        <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 text-supplyBlue flex items-center justify-center text-lg shrink-0 overflow-hidden">
+                            ${thumbImg 
+                                ? `<img src="${escapeHtml(thumbImg)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" class="w-full h-full object-contain p-1">` 
+                                : `<i class="fa-solid ${fallbackIcon}"></i>`}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-xs text-slate-900 truncate">${escapeHtml(item.name)}</h4>
+                            <span class="text-[11px] font-mono text-slate-400 block">Cód: ${escapeHtml(item.code)}</span>
+                            <span class="font-extrabold text-sm text-supplyBlue mt-0.5 block">${formatPrice(itemTotal)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
+                            <button onclick="updateQty(${idParam}, -1)" class="w-6 h-6 rounded hover:bg-slate-100 text-slate-600 font-bold text-xs">-</button>
+                            <span class="text-xs font-extrabold px-1.5">${item.qty}</span>
+                            <button onclick="updateQty(${idParam}, 1)" class="w-6 h-6 rounded hover:bg-slate-100 text-supplyBlue font-bold text-xs">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            subtotalEl.textContent = formatPrice(totalUsd);
+            totalEl.textContent = formatPrice(totalUsd);
+            casheaEl.innerHTML = `Inicial Cashea (40%): <strong class="text-supplyBlue">${formatPrice(totalUsd * 0.40)}</strong>`;
+        }
+
+        // =======================================================
+        // INTEGRACIÓN CON WHATSAPP
+        // =======================================================
+        function quoteSingleWhatsApp(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+
+            sendAnalytics({ action: 'click', codigo: p.code });
+
+            const msg = `Hola *SupplyParts Venezuela C.A.* 👋, deseo cotizar el siguiente artículo:\n\n• *${p.name}*\n• Código: ${p.code}\n• Precio publicado: $ BCV ${p.price.toFixed(2)}\n\n¿Tienen disponibilidad inmediata?`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function checkoutWhatsApp() {
+            if (cart.length === 0) return;
+            let message = "Hola *SupplyParts Venezuela C.A.* 👋, me gustaría solicitar cotización/pedido de los siguientes productos:\n\n";
+            let total = 0;
+
+            cart.forEach(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                message += `• (${item.qty}x) *${item.name}* [Cód: ${item.code}] - $ BCV ${sub.toFixed(2)}\n`;
+            });
+
+            message += `\n*Total Estimado:* $ BCV ${total.toFixed(2)} (Bs. ${(total * BCV_RATE).toFixed(2)})\n`;
+            message += `¿Me confirman disponibilidad y método de pago/envío?`;
+
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function openWhatsAppGeneral() {
+            const msg = "Hola *SupplyParts Venezuela C.A.* 👋, necesito asesoría para cotizar equipos/materiales.";
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openWhatsAppB2B() {
+            const msg = "Hola *SupplyParts Venezuela C.A.* 🤝, soy instalador/empresa integradora y me interesa recibir la lista de precios al mayor.";
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // =======================================================
+        // NOTIFICACIONES TOAST E INICIALIZACIÓN
+        // =======================================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCart();
+            fetchOfficialBCV(false);
+            loadProductsFromSheet(false);
+            trackVisit();
+        });
+
+        window.addEventListener('pagehide', trackLeave);
+    </script>
+</body>
+</html>
