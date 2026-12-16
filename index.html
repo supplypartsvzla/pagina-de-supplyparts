@@ -646,22 +646,16 @@
         </div>
     </div>
 
-    <!-- Fullscreen HD Image Lightbox -->
+   <!-- Fullscreen HD Image Lightbox -->
     <div id="image-lightbox" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xs">
         <button onclick="closeImageLightbox()" aria-label="Cerrar imagen" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition">
             <i class="fa-solid fa-xmark"></i>
         </button>
         <div class="max-w-5xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
             <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[82vh] max-w-full object-contain rounded-2xl bg-white p-2 shadow-2xl">
-            <div class="flex items-center gap-4 text-xs text-slate-200">
-                <span id="lightbox-caption" class="font-semibold text-center"></span>
-                <a id="lightbox-original-link" href="#" target="_blank" rel="noopener noreferrer" class="bg-supplyYellow text-supplyBlue font-extrabold px-3 py-1.5 rounded-lg hover:bg-supplyYellow-hover transition shrink-0">
-                    <i class="fa-solid fa-up-right-from-square mr-1"></i> Ver original
-                </a>
-            </div>
+            <span id="lightbox-caption" class="text-xs sm:text-sm text-slate-200 font-semibold text-center"></span>
         </div>
     </div>
-
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-24 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
         <div class="bg-supplyBlue text-white px-4 py-3 rounded-xl shadow-xl border-l-4 border-supplyYellow flex items-center gap-3 text-sm font-semibold">
