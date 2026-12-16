@@ -134,9 +134,17 @@
                         <input 
                             type="text" 
                             id="search-input"
-                            placeholder="Buscar cámaras CCTV, cable UTP, fibra óptica, UPS, herramientas, baterías..." 
-                            class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-full pl-5 pr-28 py-3 border-2 border-transparent focus:border-supplyYellow focus:outline-none shadow-inner"
+                            autocomplete="off"
+                            placeholder="Buscar cámaras CCTV, transformador, cable UTP, UPS, herramientas..." 
+                            class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-full pl-5 pr-36 py-3 border-2 border-transparent focus:border-supplyYellow focus:outline-none shadow-inner"
                         >
+                        <button 
+                            id="clear-search-btn"
+                            onclick="clearSearchInput()"
+                            title="Limpiar búsqueda"
+                            class="hidden absolute right-28 text-slate-400 hover:text-slate-700 w-7 h-7 rounded-full flex items-center justify-center transition">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
                         <button 
                             onclick="handleSearch()"
                             class="absolute right-1.5 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-bold text-sm px-5 py-2 rounded-full transition flex items-center gap-1.5 shadow-sm">
@@ -182,9 +190,17 @@
                     <input 
                         type="text" 
                         id="search-input-mobile"
-                        placeholder="Buscar CCTV, redes, herramientas, UPS, alarmas..." 
-                        class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-full pl-4 pr-12 py-2.5 focus:outline-none focus:ring-2 focus:ring-supplyYellow"
+                        autocomplete="off"
+                        placeholder="Buscar CCTV, transformador, redes, UPS, alarmas..." 
+                        class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-full pl-4 pr-20 py-2.5 focus:outline-none focus:ring-2 focus:ring-supplyYellow"
                     >
+                    <button 
+                        id="clear-search-btn-mobile"
+                        onclick="clearSearchInput()"
+                        title="Limpiar búsqueda"
+                        class="hidden absolute right-11 text-slate-400 hover:text-slate-700 w-7 h-7 rounded-full flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
                     <button 
                         onclick="handleSearchMobile()"
                         class="absolute right-1.5 bg-supplyYellow text-supplyBlue w-8 h-8 rounded-full flex items-center justify-center font-bold">
@@ -907,7 +923,9 @@
                     if (cached) {
                         const cachedProducts = JSON.parse(cached);
                         if (Array.isArray(cachedProducts) && cachedProducts.length > 0) {
-                            products = cachedProducts.filter(item => !isCategoryHidden(item.category));
+                            products = cachedProducts
+                                .filter(item => !isCategoryHidden(item.category))
+                                .map(prepareProductSearchIndex);
                             updateDynamicCategories();
                             renderProducts();
                         }
@@ -940,7 +958,7 @@
                         !isCategoryHidden(item.category)
                     );
 
-                products = parsed;
+                products = parsed.map(prepareProductSearchIndex);
                 try {
                     localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(parsed));
                 } catch (e) {}
@@ -1082,22 +1100,327 @@
             }
         }
 
+        // =======================================================
+        // BUSCADOR INTELIGENTE A PRUEBA DE ERRORES (FUZZY + FONÉTICO + SINÓNIMOS)
+        // =======================================================
+        const SEARCH_STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'sin', 'por', 'en', 'un', 'una', 'y', 'o', 'a', 'al']);
+
+        const SEARCH_SYNONYMS = {
+            'transformador': ['fuente', 'cargador', 'eliminador', 'adaptador', 'alimentacion', 'poder'],
+            'fuente': ['transformador', 'cargador', 'adaptador', 'poder'],
+            'cargador': ['transformador', 'fuente', 'adaptador'],
+            'tirrap': ['tirra', 'tirraps', 'precinto', 'amarracable', 'amarracables', 'cintillo', 'brida', 'abrazadera'],
+            'teipe': ['cinta', 'aislante', 'tape', 'scotch'],
+            'cinta': ['teipe', 'velcro', 'scotch'],
+            'crimpeadora': ['ponchadora', 'ponchador', 'crimpadora', 'tenaza'],
+            'ponchadora': ['crimpeadora', 'ponchador'],
+            'broca': ['mecha', 'mechas'],
+            'mecha': ['broca', 'brocas'],
+            'bateria': ['pila', 'pilas', 'acumulador', 'ups'],
+            'pila': ['bateria', 'baterias'],
+            'camara': ['cctv', 'domo', 'bullet', 'ezviz', 'hikvision', 'vigilancia', 'seguridad'],
+            'cctv': ['camara', 'dvr', 'balun', 'vigilancia', 'video'],
+            'cerco': ['cerca', 'energizador', 'electrificador', 'alambre', 'aislador', 'jfl'],
+            'electrificador': ['energizador', 'cerco'],
+            'energizador': ['electrificador', 'cerco', 'jfl'],
+            'ups': ['respaldo', 'mini', 'protector', 'regulador'],
+            'protector': ['supresor', 'regulador', 'exceline', 'voltaje'],
+            'regleta': ['multitoma', 'extension', 'pdu', 'supresor'],
+            'rack': ['gabinete', 'bandeja', 'pdu', 'organizador'],
+            'gabinete': ['rack', 'caja'],
+            'ramplug': ['taquete', 'chazo', 'taco', 'anclaje', 'expansible'],
+            'tornillo': ['perno', 'tuerca', 'arandela', 'remache'],
+            'cable': ['utp', 'bobina', 'hdmi', 'vga', 'usb', 'patch', 'cord', 'coaxial', 'fibra'],
+            'internet': ['utp', 'red', 'redes', 'rj45', 'switch', 'fibra', 'lan'],
+            'red': ['redes', 'utp', 'rj45', 'switch', 'patch', 'jack', 'lan'],
+            'conector': ['plug', 'jack', 'rj45', 'rj11', 'bnc', 'rca', 'union', 'terminal', 'emt'],
+            'enchufe': ['toma', 'clavia', 'clavija', 'conector'],
+            'cerradura': ['magnetica', 'electromagnetica', 'acceso', 'control'],
+            'biometrico': ['facial', 'huella', 'acceso', 'control'],
+            'motor': ['porton', 'cremallera', 'corredizo'],
+            'alarma': ['sirena', 'sensor', 'detector', 'teclado', 'panel', 'ebs', 'contacto'],
+            'incendio': ['humo', 'termico', 'detector', 'fuego'],
+            'destornillador': ['desarmador', 'llave', 'herramienta'],
+            'alicate': ['pinza', 'tenaza', 'herramienta']
+        };
+
+        function normalizeForSearch(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[̀-ͯ]/g, "")
+                .replace(/ñ/g, 'n')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+        }
+
+        function compactAlnum(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[̀-ͯ]/g, "")
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        // Normalización fonética para errores ortográficos comunes en español (v/b, s/c/z, h muda, ll/y, letras repetidas)
+        function spanishPhonetic(word) {
+            let w = String(word || '').toLowerCase();
+            if (w.length <= 2) return w;
+            w = w
+                .replace(/h/g, '')
+                .replace(/v/g, 'b')
+                .replace(/z/g, 's')
+                .replace(/c([ei])/g, 's$1')
+                .replace(/qu/g, 'k')
+                .replace(/c/g, 'k')
+                .replace(/ll/g, 'y')
+                .replace(/g([ei])/g, 'j$1')
+                .replace(/x/g, 's')
+                .replace(/w/g, 'u')
+                .replace(/([a-z0-9]) +/g, '$1');
+            return w;
+        }
+
+        // Reduce plurales básicos en español
+        function stemSpanish(word) {
+            if (word.length > 5 && word.endsWith('es')) return word.slice(0, -2);
+            if (word.length > 4 && word.endsWith('s')) return word.slice(0, -1);
+            return word;
+        }
+
+        // Distancia Damerau-Levenshtein (detecta letras faltantes, sobrantes, cambiadas o invertidas)
+        function editDistance(a, b) {
+            const m = a.length, n = b.length;
+            if (m === 0) return n;
+            if (n === 0) return m;
+            if (Math.abs(m - n) > 3) return 4;
+
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) dp[i][0] = i;
+            for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    let val = Math.min(
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1,
+                        dp[i - 1][j - 1] + cost
+                    );
+                    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                        val = Math.min(val, dp[i - 2][j - 2] + 1);
+                    }
+                    dp[i][j] = val;
+                }
+            }
+            return dp[m][n];
+        }
+
+        function prepareProductSearchIndex(item) {
+            const fullText = normalizeForSearch(`${item.name} ${item.code} ${item.category} ${item.model} ${item.specs}`);
+            const nameText = normalizeForSearch(`${item.name} ${item.model}`);
+            const words = [...new Set(fullText.split(' ').filter(Boolean))];
+            const nameWords = [...new Set(nameText.split(' ').filter(Boolean))];
+            item._search = {
+                fullText,
+                nameText,
+                compactCode: compactAlnum(item.code),
+                compactFull: compactAlnum(`${item.name} ${item.code} ${item.model}`),
+                words,
+                phoneticWords: words.map(w => spanishPhonetic(stemSpanish(w))),
+                nameWords,
+                phoneticNameWords: nameWords.map(w => spanishPhonetic(stemSpanish(w)))
+            };
+            return item;
+        }
+
+        function getTokenSynonyms(token) {
+            const stem = stemSpanish(token);
+            const syns = new Set([token, stem]);
+            if (SEARCH_SYNONYMS[token]) SEARCH_SYNONYMS[token].forEach(s => syns.add(s));
+            if (SEARCH_SYNONYMS[stem]) SEARCH_SYNONYMS[stem].forEach(s => syns.add(s));
+            // También busca si el token tiene un error leve respecto a una clave de sinónimo
+            if (token.length >= 5) {
+                for (const key of Object.keys(SEARCH_SYNONYMS)) {
+                    if (Math.abs(key.length - stem.length) <= 2 && editDistance(stem, key) <= 1) {
+                        syns.add(key);
+                        SEARCH_SYNONYMS[key].forEach(s => syns.add(s));
+                    }
+                }
+            }
+            return [...syns];
+        }
+
+        function scoreTokenAgainstProduct(token, idx) {
+            const stem = stemSpanish(token);
+            const phon = spanishPhonetic(stem);
+            const maxErr = token.length <= 3 ? 0 : (token.length <= 5 ? 1 : (token.length <= 9 ? 2 : 3));
+
+            // 1. Coincidencia exacta o de prefijo en nombre (máxima prioridad)
+            for (let i = 0; i < idx.nameWords.length; i++) {
+                const w = idx.nameWords[i];
+                if (w === token || w === stem) return 100;
+                if (w.startsWith(token) || (stem.length >= 3 && w.startsWith(stem))) return 90;
+                if (token.length >= 3 && w.includes(token)) return 82;
+            }
+
+            // 2. Coincidencia exacta o de prefijo en cualquier campo (categoría, código, ficha)
+            for (let i = 0; i < idx.words.length; i++) {
+                const w = idx.words[i];
+                if (w === token || w === stem) return 75;
+                if (w.startsWith(token) || (stem.length >= 3 && w.startsWith(stem))) return 68;
+                if (token.length >= 3 && w.includes(token)) return 60;
+            }
+
+            // 3. Coincidencia fonética (ej: vateria -> bateria, erramienta -> herramienta, aluminisado -> aluminizado)
+            if (phon.length >= 3) {
+                for (let i = 0; i < idx.phoneticNameWords.length; i++) {
+                    const pw = idx.phoneticNameWords[i];
+                    if (pw === phon || pw.startsWith(phon)) return 80;
+                }
+                for (let i = 0; i < idx.phoneticWords.length; i++) {
+                    const pw = idx.phoneticWords[i];
+                    if (pw === phon || pw.startsWith(phon)) return 62;
+                }
+            }
+
+            // 4. Coincidencia difusa / errores de tipeo (ej: trasformador -> transformador, regelta -> regleta, hikvicion -> hikvision)
+            if (maxErr > 0) {
+                let bestFuzzy = 0;
+                for (let i = 0; i < idx.words.length; i++) {
+                    const w = idx.words[i];
+                    const wStem = stemSpanish(w);
+                    if (w.length < 3) continue;
+
+                    // Distancia contra palabra completa o prefijo del mismo largo (para búsqueda en vivo mientras escribe)
+                    const dFull = editDistance(stem, wStem);
+                    const prefixCandidate = wStem.length > stem.length ? wStem.slice(0, stem.length + 1) : wStem;
+                    const dPref = stem.length >= 5 ? editDistance(stem, prefixCandidate) : dFull;
+                    const dPhon = phon.length >= 4 ? editDistance(phon, idx.phoneticWords[i]) : 99;
+                    const bestD = Math.min(dFull, dPref, dPhon);
+
+                    if (bestD <= maxErr) {
+                        const isInName = idx.nameWords.includes(w);
+                        const score = (isInName ? 72 : 55) - (bestD * 10);
+                        if (score > bestFuzzy) bestFuzzy = score;
+                    }
+                }
+                if (bestFuzzy > 0) return bestFuzzy;
+            }
+
+            // 5. Coincidencia por sinónimos (ej: mecha -> broca, cinta -> teipe, tirra -> tirrap, cargador -> transformador)
+            const syns = getTokenSynonyms(token);
+            for (let s = 0; s < syns.length; s++) {
+                const syn = syns[s];
+                if (syn === token || syn === stem) continue;
+                if (idx.nameText.includes(syn)) return 52;
+                if (idx.fullText.includes(syn)) return 42;
+            }
+
+            return 0;
+        }
+
+        function scoreProductForQuery(product, rawQuery) {
+            const idx = product._search || prepareProductSearchIndex(product)._search;
+            const normQuery = normalizeForSearch(rawQuery);
+            const compactQuery = compactAlnum(rawQuery);
+
+            if (!normQuery && !compactQuery) return 1;
+
+            let totalScore = 0;
+
+            // Coincidencia directa por código exacto o parcial (ej: "00014", "14", "DS-7104")
+            if (compactQuery.length >= 2) {
+                if (idx.compactCode === compactQuery) totalScore += 1000;
+                else if (idx.compactCode.includes(compactQuery)) totalScore += 450;
+                else if (compactQuery.length >= 3 && idx.compactFull.includes(compactQuery)) totalScore += 320;
+            }
+
+            // Coincidencia exacta de frase completa en nombre
+            if (normQuery.length >= 2 && idx.nameText.includes(normQuery)) {
+                totalScore += 350;
+            } else if (normQuery.length >= 2 && idx.fullText.includes(normQuery)) {
+                totalScore += 180;
+            }
+
+            // Evaluación palabra por palabra (sin importar el orden y tolerando errores)
+            const rawTokens = normQuery.split(' ').filter(Boolean);
+            const tokens = rawTokens.filter(t => !SEARCH_STOPWORDS.has(t));
+            const effectiveTokens = tokens.length > 0 ? tokens : rawTokens;
+
+            let matchedTokens = 0;
+            let tokenScoreSum = 0;
+
+            for (let i = 0; i < effectiveTokens.length; i++) {
+                const sc = scoreTokenAgainstProduct(effectiveTokens[i], idx);
+                if (sc > 0) {
+                    matchedTokens++;
+                    tokenScoreSum += sc;
+                }
+            }
+
+            if (effectiveTokens.length > 0) {
+                if (matchedTokens === effectiveTokens.length) {
+                    // Todas las palabras buscadas coincidieron
+                    totalScore += tokenScoreSum + 150;
+                } else if (effectiveTokens.length >= 2 && matchedTokens >= Math.ceil(effectiveTokens.length * 0.6)) {
+                    // Coincidencia parcial alta (ej: 2 de 3 palabras)
+                    totalScore += Math.round(tokenScoreSum * 0.65);
+                } else if (totalScore === 0) {
+                    return 0;
+                }
+            }
+
+            return totalScore;
+        }
+
+        let showingOutOfStockFallback = false;
+
         function getFilteredProducts() {
             const onlyInStock = document.getElementById('only-instock-toggle')?.checked ?? true;
-            const query = searchQuery.toLowerCase();
+            const query = searchQuery.trim();
+            showingOutOfStockFallback = false;
 
-            return products.filter(p => {
+            const baseList = products.filter(p => {
                 if (isCategoryHidden(p.category)) return false;
-                const matchCat = activeCategory === 'todos' || normalizeText(p.category) === normalizeText(activeCategory);
-                const matchStock = !onlyInStock || p.stock > 0 || activeCategory === 'PORTON ELECTRICO';
-                const matchSearch = query === '' ||
-                    p.name.toLowerCase().includes(query) ||
-                    p.code.toLowerCase().includes(query) ||
-                    p.category.toLowerCase().includes(query) ||
-                    p.model.toLowerCase().includes(query) ||
-                    (p.specs && p.specs.toLowerCase().includes(query));
-                return matchCat && matchStock && matchSearch;
+                return activeCategory === 'todos' || normalizeText(p.category) === normalizeText(activeCategory);
             });
+
+            if (query === '') {
+                return baseList.filter(p => !onlyInStock || p.stock > 0 || activeCategory === 'PORTON ELECTRICO');
+            }
+
+            const scoredAll = [];
+            for (let i = 0; i < baseList.length; i++) {
+                const p = baseList[i];
+                const score = scoreProductForQuery(p, query);
+                if (score > 0) {
+                    scoredAll.push({ product: p, score });
+                }
+            }
+
+            scoredAll.sort((a, b) =>
+                (b.score - a.score) ||
+                ((b.product.stock > 0 ? 1 : 0) - (a.product.stock > 0 ? 1 : 0)) ||
+                (b.product.clicks - a.product.clicks)
+            );
+
+            if (!onlyInStock) {
+                return scoredAll.map(x => x.product);
+            }
+
+            const inStockMatches = scoredAll.filter(x => x.product.stock > 0 || activeCategory === 'PORTON ELECTRICO');
+            if (inStockMatches.length > 0) {
+                return inStockMatches.map(x => x.product);
+            }
+
+            // Si no hay coincidencias con stock, muestra las agotadas automáticamente para que el cliente pueda cotizar reposición
+            if (scoredAll.length > 0) {
+                showingOutOfStockFallback = true;
+                return scoredAll.map(x => x.product);
+            }
+
+            return [];
         }
 
         function resetPaginationAndRender() {
@@ -1125,12 +1448,17 @@
                 filtered.sort((a, b) => a.price - b.price);
             } else if (sortBy === 'price-desc') {
                 filtered.sort((a, b) => b.price - a.price);
-            } else {
+            } else if (!searchQuery.trim()) {
+                // Cuando no hay búsqueda activa, ordena por Más Visitados; si hay búsqueda, conserva el orden de relevancia inteligente
                 filtered.sort((a, b) => (b.clicks - a.clicks) || ((b.image ? 1 : 0) - (a.image ? 1 : 0)));
             }
 
             resultsCount.textContent = `${filtered.length} Resultado${filtered.length === 1 ? '' : 's'}`;
-            sectionTitle.textContent = activeCategory === 'todos' ? '🔥 Productos Más Visitados' : activeCategory;
+            if (searchQuery.trim()) {
+                sectionTitle.textContent = `🔍 Resultados para: "${searchQuery.trim()}"`;
+            } else {
+                sectionTitle.textContent = activeCategory === 'todos' ? '🔥 Productos Más Visitados' : activeCategory;
+            }
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
@@ -1142,7 +1470,14 @@
             emptyState.classList.add('hidden');
             const toShow = filtered.slice(0, visibleCount);
 
-            grid.innerHTML = toShow.map(product => {
+            const fallbackNotice = showingOutOfStockFallback
+                ? `<div class="col-span-full bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-center gap-2.5">
+                       <i class="fa-solid fa-circle-info text-amber-600 text-base shrink-0"></i>
+                       <span>Estos artículos coinciden con tu búsqueda pero están temporalmente agotados. Contáctanos por WhatsApp para verificar reposición o alternativas disponibles.</span>
+                   </div>`
+                : '';
+
+            grid.innerHTML = fallbackNotice + toShow.map(product => {
                 const fallbackIcon = getCategoryIcon(product.category);
                 const stockBadgeClass = product.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600';
                 const stockLabel = product.stock > 0 ? `Stock: ${product.stock}` : 'Agotado';
@@ -1351,40 +1686,89 @@
             }
         }
 
-        function runSearch(query) {
-            searchQuery = query;
+        let searchDebounceTimer = null;
+        let analyticsDebounceTimer = null;
+
+        function updateClearButtons(query) {
+            const hasText = query.length > 0;
+            const btnD = document.getElementById('clear-search-btn');
+            const btnM = document.getElementById('clear-search-btn-mobile');
+            if (btnD) btnD.classList.toggle('hidden', !hasText);
+            if (btnM) btnM.classList.toggle('hidden', !hasText);
+        }
+
+        function clearSearchInput() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            updateClearButtons('');
+            searchQuery = '';
             visibleCount = PAGE_SIZE;
             renderProducts();
-            document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        }
 
+        function runSearch(query, shouldScroll = true) {
+            searchQuery = query;
+            visibleCount = PAGE_SIZE;
+            updateClearButtons(query);
+
+            // Al buscar en la barra global, busca en todas las categorías para no ocultar resultados por un filtro previo
+            if (query.length > 0 && activeCategory !== 'todos') {
+                activeCategory = 'todos';
+                const selectEl = document.getElementById('filter-category-select');
+                if (selectEl) selectEl.value = 'todos';
+                syncCategoryPillsUI(false);
+            }
+
+            renderProducts();
+            if (shouldScroll && query.length > 0) {
+                document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            clearTimeout(analyticsDebounceTimer);
             if (query.length >= 3) {
-                const matches = products
-                    .filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.code.toLowerCase().includes(query.toLowerCase()))
-                    .slice(0, 5)
-                    .map(p => ({ codigo: p.code, descripcion: p.name, tieneStock: p.stock > 0 }));
-                if (matches.length > 0) {
-                    sendAnalytics({ action: 'search', products: matches });
-                }
+                analyticsDebounceTimer = setTimeout(() => {
+                    const matches = getFilteredProducts()
+                        .slice(0, 5)
+                        .map(p => ({ codigo: p.code, descripcion: p.name, tieneStock: p.stock > 0 }));
+                    if (matches.length > 0) {
+                        sendAnalytics({ action: 'search', products: matches });
+                    }
+                }, 900);
             }
         }
 
         function handleSearch() {
             const q = document.getElementById('search-input').value.trim();
             document.getElementById('search-input-mobile').value = q;
-            runSearch(q);
+            runSearch(q, true);
         }
 
         function handleSearchMobile() {
             const q = document.getElementById('search-input-mobile').value.trim();
             document.getElementById('search-input').value = q;
-            runSearch(q);
+            runSearch(q, true);
         }
 
-        document.getElementById('search-input').addEventListener('keypress', e => {
-            if (e.key === 'Enter') handleSearch();
+        function handleLiveSearch(value, source) {
+            const q = value.trim();
+            if (source === 'desktop') document.getElementById('search-input-mobile').value = value;
+            else document.getElementById('search-input').value = value;
+            updateClearButtons(q);
+
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                runSearch(q, false);
+            }, 180);
+        }
+
+        document.getElementById('search-input').addEventListener('input', e => handleLiveSearch(e.target.value, 'desktop'));
+        document.getElementById('search-input-mobile').addEventListener('input', e => handleLiveSearch(e.target.value, 'mobile'));
+
+        document.getElementById('search-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); handleSearch(); }
         });
-        document.getElementById('search-input-mobile').addEventListener('keypress', e => {
-            if (e.key === 'Enter') handleSearchMobile();
+        document.getElementById('search-input-mobile').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); handleSearchMobile(); }
         });
 
         function resetFilters() {
@@ -1394,6 +1778,7 @@
             document.getElementById('filter-category-select').value = 'todos';
             document.getElementById('search-input').value = '';
             document.getElementById('search-input-mobile').value = '';
+            updateClearButtons('');
             filterCategory('todos');
         }
 
