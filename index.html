@@ -365,7 +365,7 @@
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <label class="inline-flex items-center gap-2 bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 cursor-pointer select-none hover:border-supplyBlue transition">
-                    <input type="checkbox" id="only-instock-toggle" checked onchange="renderProducts()" class="accent-supplyBlue w-3.5 h-3.5 rounded">
+                    <input type="checkbox" id="only-instock-toggle" checked onchange="resetPaginationAndRender()" class="accent-supplyBlue w-3.5 h-3.5 rounded">
                     <span>Solo disponibles</span>
                 </label>
 
@@ -373,7 +373,7 @@
                     <option value="todos">Todas las Categorías</option>
                 </select>
 
-                <select id="sort-select" onchange="renderProducts()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-supplyBlue">
+                <select id="sort-select" onchange="resetPaginationAndRender()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-supplyBlue">
                     <option value="featured">Más Visitados</option>
                     <option value="price-asc">Precio: Menor a Mayor</option>
                     <option value="price-desc">Precio: Mayor a Menor</option>
@@ -387,6 +387,14 @@
                 <i class="fa-solid fa-circle-notch fa-spin text-4xl text-supplyYellow mb-3"></i>
                 <p class="font-display font-bold text-base">Cargando catálogo en tiempo real desde Google Sheets...</p>
             </div>
+        </div>
+
+        <!-- Load More Pagination Button -->
+        <div id="load-more-container" class="hidden text-center mt-8">
+            <button onclick="loadMoreProducts()" class="bg-white hover:bg-supplyBlue text-supplyBlue hover:text-white border-2 border-supplyBlue font-extrabold text-sm px-7 py-3 rounded-xl shadow-sm transition inline-flex items-center gap-2 active:scale-95">
+                <i class="fa-solid fa-plus"></i>
+                <span id="load-more-text">Cargar más productos</span>
+            </button>
         </div>
 
         <!-- Empty Search State -->
@@ -638,6 +646,22 @@
         </div>
     </div>
 
+    <!-- Fullscreen HD Image Lightbox -->
+    <div id="image-lightbox" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xs">
+        <button onclick="closeImageLightbox()" aria-label="Cerrar imagen" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-5xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[82vh] max-w-full object-contain rounded-2xl bg-white p-2 shadow-2xl">
+            <div class="flex items-center gap-4 text-xs text-slate-200">
+                <span id="lightbox-caption" class="font-semibold text-center"></span>
+                <a id="lightbox-original-link" href="#" target="_blank" rel="noopener noreferrer" class="bg-supplyYellow text-supplyBlue font-extrabold px-3 py-1.5 rounded-lg hover:bg-supplyYellow-hover transition shrink-0">
+                    <i class="fa-solid fa-up-right-from-square mr-1"></i> Ver original
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-24 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
         <div class="bg-supplyBlue text-white px-4 py-3 rounded-xl shadow-xl border-l-4 border-supplyYellow flex items-center gap-3 text-sm font-semibold">
@@ -654,6 +678,8 @@
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCVCU5HRXE8YMfuwOCJCE4ZpqVvhwH5kqeFBH0QhSgW69V5e3a9UKHuJi794VMePBq/exec";
         const WHATSAPP_NUMBER = "584120000000"; // Reemplazar con el número oficial (sin + ni espacios)
         const IVA_MULTIPLIER = 1.16; // Cambia a 1 si los precios en Google Sheets ya incluyen IVA
+        const CATALOG_CACHE_KEY = 'supplyparts_catalog_cache_v2';
+        const PAGE_SIZE = 24;
 
         // Categorías deshabilitadas (se ocultan tanto en el menú como sus productos en todo el catálogo)
         const HIDDEN_CATEGORIES = [
@@ -668,6 +694,7 @@
         let cart = [];
         let activeCategory = 'todos';
         let searchQuery = '';
+        let visibleCount = PAGE_SIZE;
         let BCV_RATE = 939.76;
         let showInBs = false;
         let visitRow = null;
@@ -711,19 +738,28 @@
         function buildDriveImageUrl(urlOrId) {
             const str = String(urlOrId || '').trim();
             if (!str) return '';
-            if (str.includes('lh3.googleusercontent.com')) return str;
+            if (str.includes('lh3.googleusercontent.com/d/')) {
+                return str.replace(/=[ws]\d+$/i, '');
+            }
             const id = extractDriveId(str);
             if (id) return `https://lh3.googleusercontent.com/d/${id}`;
             return str;
         }
 
-        function getDriveFallbackUrl(imgSrc) {
+        // Doble resolución: =w500 para tarjetas, =w150 para carrito, =w1600 o =s0 (original) al ampliar
+        function getSizedImageUrl(url, width = 500) {
+            if (!url) return '';
+            const cleanUrl = String(url).replace(/=[ws]\d+$/i, '');
+            if (cleanUrl.includes('lh3.googleusercontent.com/d/')) {
+                return width === 0 ? `${cleanUrl}=s0` : `${cleanUrl}=w${width}`;
+            }
+            return url;
+        }
+
+        function getDriveFallbackUrl(imgSrc, width = 600) {
             const id = extractDriveId(imgSrc);
             if (!id) return '';
-            if (String(imgSrc).includes('lh3.googleusercontent.com')) {
-                return `https://drive.google.com/thumbnail?id=${id}&sz=w600`;
-            }
-            return `https://lh3.googleusercontent.com/d/${id}`;
+            return `https://drive.google.com/thumbnail?id=${id}&sz=w${width}`;
         }
 
         function getCategoryIcon(category) {
@@ -808,7 +844,7 @@
         }
 
         // =======================================================
-        // CONEXIÓN CON GOOGLE APPS SCRIPT (doGet & doPost)
+        // CONEXIÓN CON GOOGLE APPS SCRIPT (CACHÉ LOCAL + REMOTO)
         // =======================================================
         function normalizeSheetItem(raw, index) {
             const entries = Object.entries(raw || {});
@@ -869,8 +905,25 @@
             const grid = document.getElementById('products-grid');
             if (syncIcon) syncIcon.classList.add('fa-spin');
 
+            // 1. Pintar caché local al instante (carga en 0 segundos en visitas repetidas)
+            if (!manual && products.length === 0) {
+                try {
+                    const cached = localStorage.getItem(CATALOG_CACHE_KEY);
+                    if (cached) {
+                        const cachedProducts = JSON.parse(cached);
+                        if (Array.isArray(cachedProducts) && cachedProducts.length > 0) {
+                            products = cachedProducts.filter(item => !isCategoryHidden(item.category));
+                            updateDynamicCategories();
+                            renderProducts();
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Sincronizar con Google Sheets en segundo plano (o forzar recarga si manual = true)
             try {
-                const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, {
+                const refreshParam = manual ? '&refresh=1' : '';
+                const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}${refreshParam}`, {
                     method: 'GET',
                     redirect: 'follow',
                     cache: 'no-store'
@@ -893,6 +946,10 @@
                     );
 
                 products = parsed;
+                try {
+                    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(parsed));
+                } catch (e) {}
+
                 updateDynamicCategories();
                 renderProducts();
 
@@ -901,19 +958,23 @@
                 }
             } catch (err) {
                 console.error("Error cargando Google Sheets:", err);
-                document.getElementById('results-count').textContent = 'Sin conexión';
-                grid.innerHTML = `
-                    <div class="col-span-full text-center py-14 bg-white rounded-3xl border border-slate-200 p-6">
-                        <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
+                if (products.length === 0) {
+                    document.getElementById('results-count').textContent = 'Sin conexión';
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-14 bg-white rounded-3xl border border-slate-200 p-6">
+                            <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">No se pudo cargar el inventario en vivo</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-4">Verifica tu conexión a internet o los permisos del enlace de Google Apps Script.</p>
+                            <button onclick="loadProductsFromSheet(true)" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-sm px-5 py-2.5 rounded-xl transition">
+                                <i class="fa-solid fa-rotate mr-1.5"></i> Reintentar
+                            </button>
                         </div>
-                        <h3 class="font-display font-bold text-lg text-slate-900">No se pudo cargar el inventario en vivo</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-4">Verifica tu conexión a internet o los permisos del enlace de Google Apps Script.</p>
-                        <button onclick="loadProductsFromSheet(true)" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-sm px-5 py-2.5 rounded-xl transition">
-                            <i class="fa-solid fa-rotate mr-1.5"></i> Reintentar
-                        </button>
-                    </div>
-                `;
+                    `;
+                } else if (manual) {
+                    showToast('Sin conexión. Mostrando último inventario guardado.');
+                }
             } finally {
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
@@ -963,7 +1024,7 @@
         }
 
         // =======================================================
-        // CATEGORÍAS Y RENDERIZADO DEL CATÁLOGO
+        // CATEGORÍAS Y RENDERIZADO CON PAGINACIÓN
         // =======================================================
         function updateDynamicCategories() {
             const uniqueCats = [...new Set(
@@ -1019,9 +1080,21 @@
             });
         }
 
+        function resetPaginationAndRender() {
+            visibleCount = PAGE_SIZE;
+            renderProducts();
+        }
+
+        function loadMoreProducts() {
+            visibleCount += PAGE_SIZE;
+            renderProducts();
+        }
+
         function renderProducts() {
             const grid = document.getElementById('products-grid');
             const emptyState = document.getElementById('empty-state');
+            const loadMoreContainer = document.getElementById('load-more-container');
+            const loadMoreText = document.getElementById('load-more-text');
             const resultsCount = document.getElementById('results-count');
             const sectionTitle = document.getElementById('catalog-section-title');
             const sortBy = document.getElementById('sort-select').value;
@@ -1042,21 +1115,26 @@
             if (filtered.length === 0) {
                 grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
+                loadMoreContainer.classList.add('hidden');
                 return;
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(product => {
+            const toShow = filtered.slice(0, visibleCount);
+
+            grid.innerHTML = toShow.map(product => {
                 const fallbackIcon = getCategoryIcon(product.category);
                 const stockBadgeClass = product.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600';
                 const stockLabel = product.stock > 0 ? `Stock: ${product.stock}` : 'Agotado';
-                const backupImg = getDriveFallbackUrl(product.image);
+                // Tarjeta optimizada a 500px (nítida en Retina y carga muy rápido)
+                const cardImg = getSizedImageUrl(product.image, 500);
+                const backupImg = getDriveFallbackUrl(product.image, 500);
                 const safeName = escapeHtml(product.name);
                 const safeCode = escapeHtml(product.code);
                 const safeCat = escapeHtml(product.category);
 
-                const visualContent = product.image
-                    ? `<img src="${escapeHtml(product.image)}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
+                const visualContent = cardImg
+                    ? `<img src="${escapeHtml(cardImg)}" alt="${safeName}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
                        <div style="display:none" class="w-16 h-16 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-3xl shadow-sm">
                            <i class="fa-solid ${fallbackIcon}"></i>
                        </div>`
@@ -1118,10 +1196,18 @@
                 </div>
                 `;
             }).join('');
+
+            const remaining = filtered.length - toShow.length;
+            if (remaining > 0) {
+                loadMoreContainer.classList.remove('hidden');
+                loadMoreText.textContent = `Cargar más productos (${remaining} restantes)`;
+            } else {
+                loadMoreContainer.classList.add('hidden');
+            }
         }
 
         // =======================================================
-        // MODAL DE FICHA TÉCNICA
+        // MODAL DE FICHA TÉCNICA Y VISOR HD FULLSCREEN
         // =======================================================
         function openProductModal(productId) {
             const p = products.find(item => item.id === productId);
@@ -1130,7 +1216,9 @@
             const modal = document.getElementById('product-modal');
             const body = document.getElementById('product-modal-body');
             const fallbackIcon = getCategoryIcon(p.category);
-            const backupImg = getDriveFallbackUrl(p.image);
+            // Foto HD (=w1600) al abrir la ficha del producto
+            const hdImg = getSizedImageUrl(p.image, 1600);
+            const backupImg = getDriveFallbackUrl(p.image, 1200);
             const safeName = escapeHtml(p.name);
             const specLines = (p.specs || '')
                 .split(/\*+/)
@@ -1139,13 +1227,16 @@
 
             body.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex items-center justify-center min-h-[220px] relative">
-                        <span class="absolute top-3 left-3 ${p.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center min-h-[240px] relative group">
+                        <span class="absolute top-3 left-3 z-10 ${p.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold px-2.5 py-1 rounded-lg">
                             ${p.stock > 0 ? 'Stock: ' + p.stock : 'Agotado'}
                         </span>
-                        ${p.image 
-                            ? `<img src="${escapeHtml(p.image)}" alt="${safeName}" referrerpolicy="no-referrer" class="max-h-60 object-contain" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                               <div style="display:none" class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>`
+                        ${hdImg 
+                            ? `<img src="${escapeHtml(hdImg)}" alt="${safeName}" referrerpolicy="no-referrer" onclick="openImageLightbox(${p.id})" title="Haz clic para ampliar en alta definición" class="max-h-64 object-contain cursor-zoom-in transition-transform duration-200 hover:scale-105" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
+                               <div style="display:none" class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>
+                               <button onclick="openImageLightbox(${p.id})" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-supplyBlue bg-white border border-slate-200 hover:border-supplyBlue px-3 py-1 rounded-full shadow-2xs transition">
+                                   <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar foto HD
+                               </button>`
                             : `<div class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>`
                         }
                     </div>
@@ -1194,11 +1285,47 @@
             modal.classList.remove('flex');
         }
 
+        function openImageLightbox(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p || !p.image) return;
+
+            const lightbox = document.getElementById('image-lightbox');
+            const img = document.getElementById('lightbox-img');
+            const caption = document.getElementById('lightbox-caption');
+            const originalLink = document.getElementById('lightbox-original-link');
+
+            const hdUrl = getSizedImageUrl(p.image, 1600);
+            const originalUrl = getSizedImageUrl(p.image, 0);
+
+            img.src = hdUrl;
+            img.alt = p.name;
+            caption.textContent = `${p.name} (Cód: ${p.code})`;
+            originalLink.href = originalUrl;
+
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+        }
+
+        function closeImageLightbox() {
+            const lightbox = document.getElementById('image-lightbox');
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+        }
+
+        document.getElementById('image-lightbox').addEventListener('click', closeImageLightbox);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeImageLightbox();
+                closeProductModal();
+            }
+        });
+
         // =======================================================
         // FILTROS Y BÚSQUEDA
         // =======================================================
         function filterCategory(cat, scrollToCatalog = false) {
             activeCategory = cat === 'todos' ? 'todos' : normalizeText(cat);
+            visibleCount = PAGE_SIZE;
             if (activeCategory !== 'todos') visitedCategories.add(activeCategory);
 
             const selectEl = document.getElementById('filter-category-select');
@@ -1227,6 +1354,7 @@
 
         function runSearch(query) {
             searchQuery = query;
+            visibleCount = PAGE_SIZE;
             renderProducts();
             document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
 
@@ -1263,6 +1391,7 @@
         function resetFilters() {
             activeCategory = 'todos';
             searchQuery = '';
+            visibleCount = PAGE_SIZE;
             document.getElementById('filter-category-select').value = 'todos';
             document.getElementById('search-input').value = '';
             document.getElementById('search-input-mobile').value = '';
@@ -1363,13 +1492,14 @@
                 const itemTotal = item.price * item.qty;
                 totalUsd += itemTotal;
                 const fallbackIcon = getCategoryIcon(item.category);
+                const thumbImg = getSizedImageUrl(item.image, 150);
                 const idParam = typeof item.id === 'string' ? `'${item.id}'` : item.id;
 
                 return `
                     <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
                         <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 text-supplyBlue flex items-center justify-center text-lg shrink-0 overflow-hidden">
-                            ${item.image 
-                                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" class="w-full h-full object-contain p-1">` 
+                            ${thumbImg 
+                                ? `<img src="${escapeHtml(thumbImg)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" class="w-full h-full object-contain p-1">` 
                                 : `<i class="fa-solid ${fallbackIcon}"></i>`}
                         </div>
                         <div class="flex-1 min-w-0">
