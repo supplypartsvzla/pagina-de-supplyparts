@@ -316,11 +316,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <label class="inline-flex items-center gap-2 bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 cursor-pointer select-none hover:border-supplyBlue transition">
-                    <input type="checkbox" id="only-instock-toggle" checked onchange="resetPaginationAndRender()" class="accent-supplyBlue w-3.5 h-3.5 rounded">
-                    <span>Solo disponibles</span>
-                </label>
-
                 <select id="filter-category-select" onchange="filterCategory(this.value)" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl px-3.5 py-2 focus:outline-none focus:border-supplyBlue">
                     <option value="todos">Todas las Categorías</option>
                 </select>
@@ -1132,7 +1127,7 @@
                         const cachedProducts = JSON.parse(cached);
                         if (Array.isArray(cachedProducts) && cachedProducts.length > 0) {
                             products = cachedProducts
-                                .filter(item => !isCategoryHidden(item.category))
+                                .filter(item => !isCategoryHidden(item.category) && item.stock > 0)
                                 .map(prepareProductSearchIndex);
                             updateDynamicCategories();
                             renderProducts();
@@ -1164,6 +1159,7 @@
                         !item.name.toUpperCase().includes('SIN DESCRIPCION') &&
                         item.name !== '#N/A' &&
                         item.price > 0 &&
+                        item.stock > 0 &&
                         !isCategoryHidden(item.category)
                     );
 
@@ -1571,20 +1567,16 @@
             return totalScore;
         }
 
-        let showingOutOfStockFallback = false;
-
         function getFilteredProducts() {
-            const onlyInStock = document.getElementById('only-instock-toggle')?.checked ?? true;
             const query = searchQuery.trim();
-            showingOutOfStockFallback = false;
 
             const baseList = products.filter(p => {
-                if (isCategoryHidden(p.category)) return false;
+                if (p.stock <= 0 || isCategoryHidden(p.category)) return false;
                 return activeCategory === 'todos' || normalizeText(p.category) === normalizeText(activeCategory);
             });
 
             if (query === '') {
-                return baseList.filter(p => !onlyInStock || p.stock > 0 || activeCategory === 'PORTON ELECTRICO');
+                return baseList;
             }
 
             const scoredAll = [];
@@ -1598,25 +1590,10 @@
 
             scoredAll.sort((a, b) =>
                 (b.score - a.score) ||
-                ((b.product.stock > 0 ? 1 : 0) - (a.product.stock > 0 ? 1 : 0)) ||
                 (b.product.clicks - a.product.clicks)
             );
 
-            if (!onlyInStock) {
-                return scoredAll.map(x => x.product);
-            }
-
-            const inStockMatches = scoredAll.filter(x => x.product.stock > 0 || activeCategory === 'PORTON ELECTRICO');
-            if (inStockMatches.length > 0) {
-                return inStockMatches.map(x => x.product);
-            }
-
-            if (scoredAll.length > 0) {
-                showingOutOfStockFallback = true;
-                return scoredAll.map(x => x.product);
-            }
-
-            return [];
+            return scoredAll.map(x => x.product);
         }
 
         function resetPaginationAndRender() {
@@ -1665,14 +1642,7 @@
             emptyState.classList.add('hidden');
             const toShow = filtered.slice(0, visibleCount);
 
-            const fallbackNotice = showingOutOfStockFallback
-                ? `<div class="col-span-full bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-center gap-2.5">
-                       <i class="fa-solid fa-circle-info text-amber-600 text-base shrink-0"></i>
-                       <span>Estos artículos coinciden con tu búsqueda pero están temporalmente agotados. Contáctanos por WhatsApp para verificar reposición o alternativas disponibles.</span>
-                   </div>`
-                : '';
-
-            grid.innerHTML = fallbackNotice + toShow.map(product => {
+            grid.innerHTML = toShow.map(product => {
                 const fallbackIcon = getCategoryIcon(product.category);
                 const stockBadgeClass = product.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600';
                 const stockLabel = product.stock > 0 ? `Stock: ${product.stock}` : 'Agotado';
