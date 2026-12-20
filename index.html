@@ -91,27 +91,39 @@
     <!-- Main Sticky Header -->
     <header class="sticky top-0 z-40 bg-supplyBlue shadow-lg shadow-supplyBlue/20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center justify-between gap-3 sm:gap-4">
                 
-                <!-- Brand Logo -->
-                <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-3 group shrink-0">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 shadow-md overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                        <img 
-                            src="Logo Supply.jpg" 
-                            alt="Logo SupplyParts Venezuela C.A." 
-                            class="w-full h-full object-contain rounded-full"
-                            onerror="this.onerror=null; this.src='https://placehold.co/120x120/0a369d/fcc000?text=SP';"
-                        >
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white leading-none">
-                            Supply<span class="text-supplyYellow">parts</span>
-                        </span>
-                        <span class="text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100 mt-1">
-                            Venezuela C.A. RIF: J-40865897-6
-                        </span>
-                    </div>
-                </a>
+                <!-- Left Group: Hamburger Categories Button + Brand Logo -->
+                <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                    <button 
+                        onclick="toggleCategoriesDrawer()" 
+                        aria-label="Abrir menú de categorías"
+                        title="Categorías de productos"
+                        class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 shrink-0">
+                        <i class="fa-solid fa-bars text-base sm:text-lg text-supplyYellow"></i>
+                        <span class="hidden lg:inline">Categorías</span>
+                    </button>
+
+                    <!-- Brand Logo -->
+                    <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 shadow-md overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <img 
+                                src="Logo Supply.jpg" 
+                                alt="Logo SupplyParts Venezuela C.A." 
+                                class="w-full h-full object-contain rounded-full"
+                                onerror="this.onerror=null; this.src='https://placehold.co/120x120/0a369d/fcc000?text=SP';"
+                            >
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-display font-extrabold text-lg sm:text-2xl tracking-tight text-white leading-none">
+                                Supply<span class="text-supplyYellow">parts</span>
+                            </span>
+                            <span class="text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100 mt-1">
+                                Venezuela C.A. RIF: J-40865897-6
+                            </span>
+                        </div>
+                    </a>
+                </div>
 
                 <!-- Sync Inventory Button -->
                 <button 
@@ -148,17 +160,8 @@
                     </div>
                 </div>
 
-                <!-- Right Actions: Currency Toggle, WhatsApp & Cart -->
+                <!-- Right Actions: WhatsApp & Cart -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <button 
-                        onclick="toggleCurrency()" 
-                        id="currency-btn"
-                        title="Cambiar moneda entre Dólares BCV ($) y Bolívares (Bs.)"
-                        class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                        <span class="w-2 h-2 rounded-full bg-supplyYellow"></span>
-                        <span id="currency-label">$ BCV</span>
-                    </button>
-
                     <button 
                         onclick="openWhatsAppGeneral()"
                         class="hidden sm:flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow transition">
@@ -204,19 +207,87 @@
             </div>
         </div>
 
-        <!-- Dynamic Categories Strip -->
-        <nav class="bg-white border-t border-slate-200 overflow-x-auto shadow-xs">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <ul id="categories-nav-list" class="flex items-center gap-2 py-2.5 text-xs font-bold text-slate-700 whitespace-nowrap">
+        <!-- Horizontal Trust Benefits Strip (Replaces Categories Bar) -->
+        <div class="bg-white border-t border-slate-200 overflow-x-auto shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+                <div class="flex items-center justify-between gap-4 sm:gap-6 whitespace-nowrap">
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <h4 class="font-bold text-xs text-slate-900">Envíos a Todo el País</h4>
+                            <p class="text-[10px] text-slate-500 hidden xl:block">Despacho rápido por Zoom, Tealca y MRW</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <h4 class="font-bold text-xs text-slate-900">Compra con Cashea</h4>
+                            <p class="text-[10px] text-slate-500 hidden xl:block">Compra mínima $25 • Cuotas sin interés</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <h4 class="font-bold text-xs text-slate-900">Marcas Líderes</h4>
+                            <p class="text-[10px] text-slate-500 hidden xl:block">Hikvision, Dahua, Ubiquiti, Total, Hagroy y más</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <h4 class="font-bold text-xs text-slate-900">Soporte para Proyectos</h4>
+                            <p class="text-[10px] text-slate-500 hidden xl:block">Asesoría técnica en redes, CCTV y cercos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Left Slide-Over Categories Drawer (Hamburger Menu) -->
+    <div id="categories-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCategoriesDrawer()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+        <aside class="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
+            <div class="bg-supplyBlue text-white p-5 flex items-center justify-between border-b-4 border-supplyYellow">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-layer-group text-supplyYellow text-lg"></i>
+                    <h3 class="font-display font-extrabold text-base sm:text-lg">Categorías</h3>
+                </div>
+                <button onclick="closeCategoriesDrawer()" aria-label="Cerrar menú de categorías" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3.5">
+                <ul id="categories-nav-list" class="space-y-1.5 text-xs font-bold text-slate-700">
                     <li>
-                        <button data-category="todos" onclick="filterCategory('todos')" class="cat-pill bg-supplyBlue text-white ring-2 ring-supplyYellow shadow-sm px-4 py-2 rounded-full uppercase tracking-wide transition">
-                            🔥 Más Visitados
+                        <button data-category="todos" onclick="filterCategory('todos', true)" class="cat-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl uppercase tracking-wide transition text-left bg-supplyBlue text-white ring-2 ring-supplyYellow shadow-sm">
+                            <i class="fa-solid fa-fire text-supplyYellow w-4 text-center"></i>
+                            <span>Más Visitados</span>
                         </button>
                     </li>
                 </ul>
+            </nav>
+
+            <div class="p-4 border-t border-slate-200 bg-slate-50">
+                <button onclick="closeCategoriesDrawer(); openWhatsAppGeneral();" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Hablar con un Asesor</span>
+                </button>
             </div>
-        </nav>
-    </header>
+        </aside>
+    </div>
 
     <!-- Promotional Carousel Section (Accepts Images & Short Videos) -->
     <section id="hero-carousel-section" class="relative w-full bg-supplyBlue-dark overflow-hidden select-none">
@@ -240,53 +311,6 @@
 
         <!-- Dots Indicators -->
         <div id="carousel-dots" class="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
-    </section>
-
-    <!-- Trust Benefits Bar -->
-    <section class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div class="w-11 h-11 rounded-xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-truck-fast"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-sm text-slate-900">Envíos a Todo el País</h4>
-                        <p class="text-xs text-slate-500">Despacho rápido por Zoom, Tealca y MRW</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div class="w-11 h-11 rounded-xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-wallet"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-sm text-slate-900">Compra con Cashea</h4>
-                        <p class="text-xs text-slate-500">Equipa tu proyecto hoy y paga en cuotas sin interés</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div class="w-11 h-11 rounded-xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-award"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-sm text-slate-900">Marcas Líderes</h4>
-                        <p class="text-xs text-slate-500">Hikvision, Dahua, Ubiquiti, Total, Hagroy y más</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div class="w-11 h-11 rounded-xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-headset"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-sm text-slate-900">Soporte para Proyectos</h4>
-                        <p class="text-xs text-slate-500">Asesoría técnica en redes, CCTV y cercos</p>
-                    </div>
-                </div>
-            </div>
-        </div>
     </section>
 
     <!-- Main Product Catalog Section -->
@@ -531,14 +555,23 @@
     <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
         <div onclick="toggleCart()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
         <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col justify-between">
-            <div class="bg-supplyBlue text-white p-5 flex items-center justify-between">
+            <div class="bg-supplyBlue text-white p-5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-file-invoice-dollar text-supplyYellow text-lg"></i>
-                    <h3 class="font-display font-extrabold text-lg">Lista de Cotización / Pedido</h3>
+                    <h3 class="font-display font-extrabold text-base sm:text-lg">Lista de Cotización</h3>
                 </div>
-                <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button 
+                        onclick="toggleCurrency()" 
+                        title="Cambiar moneda del total de la cotización"
+                        class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition">
+                        <span class="w-1.5 h-1.5 rounded-full bg-supplyYellow"></span>
+                        <span id="currency-label">$ BCV</span>
+                    </button>
+                    <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
 
             <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
@@ -558,7 +591,7 @@
                         <span id="cart-total">$ BCV 0.00</span>
                     </div>
                     <p id="cart-cashea-info" class="text-[11px] text-slate-500 text-right">
-                        Inicial Cashea (40%): <strong class="text-supplyBlue">$ BCV 0.00</strong>
+                        Cashea disponible en compras desde <strong class="text-supplyBlue">$ BCV 25.00</strong>
                     </p>
                 </div>
 
@@ -611,6 +644,7 @@
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCVCU5HRXE8YMfuwOCJCE4ZpqVvhwH5kqeFBH0QhSgW69V5e3a9UKHuJi794VMePBq/exec";
         const WHATSAPP_NUMBER = "584142946200"; // 0414-2946200 sin + ni espacios
         const IVA_MULTIPLIER = 1.16; // Cambia a 1 si los precios en Google Sheets ya incluyen IVA
+        const CASHEA_MIN_USD = 25; // Compra mínima en dólares para aplicar a Cashea
         const CATALOG_CACHE_KEY = 'supplyparts_catalog_cache_v2';
         const BCV_CACHE_KEY = 'supplyparts_bcv_rate_cache';
         const PAGE_SIZE = 24;
@@ -621,23 +655,33 @@
             'REFRIGERACION'
         ];
 
-        // Slides del carrusel: acepta type: 'image' o type: 'video'
+        // Slides del carrusel promocional: acepta type: 'image' o type: 'video' (mp4/webm)
         const CAROUSEL_SLIDES = [
             {
                 type: 'image',
-                src: 'https://placehold.co/1600x500/0a369d/fcc000?text=Banner+1+-+Seguridad+Electronica+y+CCTV',
-                alt: 'Banner 1 - Seguridad Electrónica y CCTV'
+                src: 'https://placehold.co/1600x520/0a369d/fcc000?text=Banner+1+-+Seguridad+Electronica+y+CCTV',
+                alt: 'Promoción Seguridad Electrónica y CCTV',
+                duration: 5000
             },
             {
                 type: 'image',
-                src: 'https://placehold.co/1600x500/07256e/ffffff?text=Banner+2+-+Redes,+Fibra+Optica+y+Energia',
-                alt: 'Banner 2 - Redes, Fibra Óptica y Energía'
+                src: 'https://placehold.co/1600x520/07256e/ffffff?text=Banner+2+-+Redes,+Fibra+Optica+y+Energia',
+                alt: 'Promoción Redes, Fibra Óptica y Energía',
+                duration: 5000
             },
             {
                 type: 'image',
-                src: 'https://placehold.co/1600x500/164bc7/fcc000?text=Banner+3+-+Herramientas+y+Cercos+Electricos',
-                alt: 'Banner 3 - Herramientas y Cercos Eléctricos'
+                src: 'https://placehold.co/1600x520/164bc7/fcc000?text=Banner+3+-+Herramientas+y+Cercos+Electricos',
+                alt: 'Promoción Herramientas y Cercos Eléctricos',
+                duration: 5000
             }
+            // Ejemplo para agregar un video corto:
+            // {
+            //     type: 'video',
+            //     src: 'mi-video-promo.mp4',
+            //     poster: 'https://placehold.co/1600x520/0a369d/fcc000?text=Video+Promo',
+            //     alt: 'Video promocional SupplyParts'
+            // }
         ];
 
         // =======================================================
@@ -649,15 +693,18 @@
         let searchQuery = '';
         let visibleCount = PAGE_SIZE;
         let BCV_RATE = 940.77;
-        let showInBs = false;
-        let visitRow = null;
-        let currentSlide = 0;
+        let showInBs = false; // Moneda para el panel de cotización
+        let productCurrencyMap = {}; // Moneda individual por producto: { [productId]: 'USD' | 'VES' }
+        let currentCarouselIndex = 0;
         let carouselTimer = null;
+        let currentModalImageIndex = 0;
+        let openModalProductId = null;
+        let visitRow = null;
         const sessionStartTime = Date.now();
         const visitedCategories = new Set();
 
         // =======================================================
-        // CARRUSEL DE IMÁGENES / VIDEOS CORTOS
+        // CARRUSEL PROMOCIONAL (IMÁGENES Y VIDEOS CORTOS)
         // =======================================================
         function initCarousel() {
             const track = document.getElementById('carousel-track');
@@ -665,87 +712,80 @@
             if (!track || !dots || CAROUSEL_SLIDES.length === 0) return;
 
             track.innerHTML = CAROUSEL_SLIDES.map((slide, idx) => {
-                const visibilityClass = idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none';
-                if (slide.type === 'video') {
-                    return `
-                        <div data-slide="${idx}" class="carousel-slide absolute inset-0 transition-opacity duration-700 ${visibilityClass}">
-                            <video 
-                                src="${escapeHtml(slide.src)}" 
-                                class="w-full h-full object-cover" 
-                                muted 
-                                playsinline 
-                                preload="metadata"
-                                onended="nextCarouselSlide()">
-                            </video>
-                        </div>
-                    `;
-                }
-                return `
-                    <div data-slide="${idx}" class="carousel-slide absolute inset-0 transition-opacity duration-700 ${visibilityClass}">
-                        <img 
+                const mediaHtml = slide.type === 'video'
+                    ? `<video 
                             src="${escapeHtml(slide.src)}" 
-                            alt="${escapeHtml(slide.alt || 'SupplyParts Venezuela')}" 
+                            ${slide.poster ? `poster="${escapeHtml(slide.poster)}"` : ''}
+                            muted 
+                            playsinline 
+                            preload="metadata"
                             class="w-full h-full object-cover"
-                            onerror="this.onerror=null; this.src='https://placehold.co/1600x500/0a369d/fcc000?text=SupplyParts+Venezuela';"
-                        >
+                            onended="nextCarouselSlide()">
+                       </video>`
+                    : `<img 
+                            src="${escapeHtml(slide.src)}" 
+                            alt="${escapeHtml(slide.alt || 'Promoción SupplyParts')}" 
+                            class="w-full h-full object-cover"
+                            onerror="this.onerror=null; this.src='https://placehold.co/1600x520/0a369d/fcc000?text=SupplyParts+Venezuela';">`;
+
+                return `
+                    <div data-slide-index="${idx}" class="carousel-slide absolute inset-0 transition-opacity duration-500 ${idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}">
+                        ${mediaHtml}
                     </div>
                 `;
             }).join('');
 
             dots.innerHTML = CAROUSEL_SLIDES.map((_, idx) => `
                 <button 
-                    data-dot="${idx}" 
                     onclick="goToCarouselSlide(${idx})" 
                     aria-label="Ir al slide ${idx + 1}"
                     class="carousel-dot h-2.5 rounded-full transition-all ${idx === 0 ? 'w-7 bg-supplyYellow' : 'w-2.5 bg-white/50 hover:bg-white'}">
                 </button>
             `).join('');
 
-            // Soporte táctil (swipe) para móviles
+            // Soporte táctil (swipe) para dispositivos móviles
             let touchStartX = 0;
             track.addEventListener('touchstart', e => {
                 touchStartX = e.changedTouches[0].screenX;
             }, { passive: true });
             track.addEventListener('touchend', e => {
-                const diff = touchStartX - e.changedTouches[0].screenX;
-                if (Math.abs(diff) > 45) {
-                    if (diff > 0) nextCarouselSlide();
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 40) {
+                    if (diff < 0) nextCarouselSlide();
                     else prevCarouselSlide();
                 }
             }, { passive: true });
 
-            showCarouselSlide(0);
+            goToCarouselSlide(0);
         }
 
-        function showCarouselSlide(index) {
-            const total = CAROUSEL_SLIDES.length;
-            if (total === 0) return;
-
-            currentSlide = (index + total) % total;
+        function goToCarouselSlide(index) {
+            if (CAROUSEL_SLIDES.length === 0) return;
             clearTimeout(carouselTimer);
+
+            currentCarouselIndex = (index + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
 
             document.querySelectorAll('.carousel-slide').forEach((el, idx) => {
                 const video = el.querySelector('video');
-                if (idx === currentSlide) {
+                if (idx === currentCarouselIndex) {
                     el.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
                     el.classList.add('opacity-100', 'z-10');
                     if (video) {
                         video.currentTime = 0;
-                        video.play().catch(() => {
-                            carouselTimer = setTimeout(nextCarouselSlide, 6000);
-                        });
-                    } else {
-                        carouselTimer = setTimeout(nextCarouselSlide, 5500);
+                        video.play().catch(() => {});
                     }
                 } else {
                     el.classList.remove('opacity-100', 'z-10');
                     el.classList.add('opacity-0', 'z-0', 'pointer-events-none');
-                    if (video) video.pause();
+                    if (video) {
+                        video.pause();
+                        video.currentTime = 0;
+                    }
                 }
             });
 
             document.querySelectorAll('.carousel-dot').forEach((dot, idx) => {
-                if (idx === currentSlide) {
+                if (idx === currentCarouselIndex) {
                     dot.classList.remove('w-2.5', 'bg-white/50');
                     dot.classList.add('w-7', 'bg-supplyYellow');
                 } else {
@@ -753,37 +793,52 @@
                     dot.classList.add('w-2.5', 'bg-white/50');
                 }
             });
+
+            const activeSlide = CAROUSEL_SLIDES[currentCarouselIndex];
+            // Si es imagen, avanza automáticamente tras la duración configurada (los videos avanzan con onended)
+            if (activeSlide && activeSlide.type !== 'video') {
+                carouselTimer = setTimeout(nextCarouselSlide, activeSlide.duration || 5000);
+            }
         }
 
         function nextCarouselSlide() {
-            showCarouselSlide(currentSlide + 1);
+            goToCarouselSlide(currentCarouselIndex + 1);
         }
 
         function prevCarouselSlide() {
-            showCarouselSlide(currentSlide - 1);
-        }
-
-        function goToCarouselSlide(idx) {
-            showCarouselSlide(idx);
+            goToCarouselSlide(currentCarouselIndex - 1);
         }
 
         function toggleCarouselVisibility() {
-            const section = document.getElementById('hero-carousel-section');
-            if (!section) return;
+            const carouselSection = document.getElementById('hero-carousel-section');
+            if (!carouselSection) return;
 
-            const shouldShow = activeCategory === 'todos' && searchQuery.trim() === '';
-            if (shouldShow) {
-                section.classList.remove('hidden');
-                showCarouselSlide(currentSlide);
-            } else {
-                section.classList.add('hidden');
+            const shouldHide = activeCategory !== 'todos' || searchQuery.trim().length > 0;
+            carouselSection.classList.toggle('hidden', shouldHide);
+
+            if (shouldHide) {
                 clearTimeout(carouselTimer);
-                section.querySelectorAll('video').forEach(v => v.pause());
+                carouselSection.querySelectorAll('video').forEach(v => v.pause());
+            } else {
+                goToCarouselSlide(currentCarouselIndex);
             }
         }
 
         // =======================================================
-        // UTILIDADES
+        // MENÚ HAMBURGUESA DE CATEGORÍAS (IZQUIERDO)
+        // =======================================================
+        function toggleCategoriesDrawer() {
+            const drawer = document.getElementById('categories-drawer');
+            if (drawer) drawer.classList.toggle('hidden');
+        }
+
+        function closeCategoriesDrawer() {
+            const drawer = document.getElementById('categories-drawer');
+            if (drawer) drawer.classList.add('hidden');
+        }
+
+        // =======================================================
+        // UTILIDADES Y MONEDA INDIVIDUAL POR PRODUCTO
         // =======================================================
         function normalizeText(str) {
             return String(str || '')
@@ -827,6 +882,21 @@
             return str;
         }
 
+        function parseMultipleImages(rawVal) {
+            if (!rawVal) return [];
+            return String(rawVal)
+                .split(/[,;|\n]+/)
+                .map(s => buildDriveImageUrl(s.trim()))
+                .filter(Boolean);
+        }
+
+        function getProductImages(p) {
+            if (Array.isArray(p.images) && p.images.length > 0) return p.images;
+            if (p.image) return [p.image];
+            return [];
+        }
+
+        // Resoluciones dinámicas: =w150 carrito, =w500 tarjetas, =w1600 modal y visor HD
         function getSizedImageUrl(url, width = 500) {
             if (!url) return '';
             const cleanUrl = String(url).replace(/=[ws]\d+$/i, '');
@@ -861,13 +931,80 @@
             return 'fa-microchip';
         }
 
-        function formatPrice(usdAmount) {
+        function getCurrencyFlagSvg(curr) {
+            if (curr === 'VES') {
+                return `<svg viewBox="0 0 24 16" class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0"><rect width="24" height="5.33" fill="#FFCC00"/><rect y="5.33" width="24" height="5.34" fill="#00247D"/><rect y="10.67" width="24" height="5.33" fill="#CF142B"/><circle cx="12" cy="8" r="0.8" fill="#FFF"/><circle cx="9.6" cy="8.6" r="0.7" fill="#FFF"/><circle cx="14.4" cy="8.6" r="0.7" fill="#FFF"/></svg>`;
+            }
+            return `<svg viewBox="0 0 24 16" class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0"><rect width="24" height="16" fill="#B22234"/><path d="M0 2.4h24M0 5.6h24M0 8.8h24M0 12h24M0 15.2h24" stroke="#FFF" stroke-width="1.3"/><rect width="10.5" height="8.8" fill="#3C3B6E"/></svg>`;
+        }
+
+        function getProductCurrency(productId) {
+            return productCurrencyMap[productId] || 'USD';
+        }
+
+        function formatPrice(usdAmount, currency = null) {
             const safeAmount = Number(usdAmount) || 0;
-            if (showInBs) {
+            const useBs = currency ? currency === 'VES' : showInBs;
+            if (useBs) {
                 const bs = (safeAmount * BCV_RATE).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 return `Bs. ${bs}`;
             }
             return `$ BCV ${safeAmount.toFixed(2)}`;
+        }
+
+        function setProductCurrency(productId, curr, event) {
+            if (event) event.stopPropagation();
+            productCurrencyMap[productId] = curr;
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+
+            // Actualiza únicamente la tarjeta de este producto
+            const cardPriceEl = document.getElementById(`card-price-${productId}`);
+            if (cardPriceEl) cardPriceEl.textContent = formatPrice(p.price, curr);
+
+            const cardBtnEl = document.getElementById(`card-curr-btn-${productId}`);
+            if (cardBtnEl) {
+                cardBtnEl.innerHTML = `${getCurrencyFlagSvg(curr)}<span>${curr}</span><i class="fa-solid fa-repeat text-[9px] opacity-70"></i>`;
+            }
+
+            // Si este producto está abierto en el modal, actualiza también el modal
+            if (openModalProductId === productId) {
+                const modalPriceEl = document.getElementById(`modal-price-${productId}`);
+                if (modalPriceEl) modalPriceEl.textContent = formatPrice(p.price, curr);
+
+                const codeEl = document.getElementById('modal-curr-code');
+                const nameEl = document.getElementById('modal-curr-name');
+                const flagEl = document.getElementById('modal-curr-flag');
+                const rateNoteEl = document.getElementById('modal-rate-note');
+                const modalCasheaEl = document.getElementById('modal-cashea-note');
+                const dropdownEl = document.getElementById('modal-curr-dropdown');
+
+                if (codeEl) codeEl.textContent = curr;
+                if (nameEl) nameEl.textContent = curr === 'VES' ? 'Bolívares' : 'Dólares BCV';
+                if (flagEl) flagEl.innerHTML = getCurrencyFlagSvg(curr);
+                if (rateNoteEl) {
+                    const rateStr = BCV_RATE.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    rateNoteEl.textContent = curr === 'VES' ? `Calculado a Tasa Oficial BCV (Bs. ${rateStr})` : 'Tasa Oficial BCV';
+                }
+                if (modalCasheaEl) {
+                    modalCasheaEl.innerHTML = p.price >= CASHEA_MIN_USD
+                        ? `<i class="fa-solid fa-wallet text-emerald-600"></i> <span>Aplica Cashea • Inicial (40%): <strong class="text-supplyBlue">${formatPrice(p.price * 0.40, curr)}</strong></span>`
+                        : `<i class="fa-solid fa-circle-info text-amber-600"></i> <span>Cashea aplica en compras desde <strong class="text-supplyBlue">${formatPrice(CASHEA_MIN_USD, curr)}</strong></span>`;
+                }
+                if (dropdownEl) dropdownEl.classList.add('hidden');
+            }
+        }
+
+        function toggleProductCurrency(productId, event) {
+            if (event) event.stopPropagation();
+            const current = getProductCurrency(productId);
+            setProductCurrency(productId, current === 'USD' ? 'VES' : 'USD', event);
+        }
+
+        function toggleModalCurrencyMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('modal-curr-dropdown');
+            if (menu) menu.classList.toggle('hidden');
         }
 
         // =======================================================
@@ -878,10 +1015,12 @@
             const rateDisplay = document.getElementById('bcv-rate');
             if (syncIcon) syncIcon.classList.add('fa-spin');
 
-            const savedRate = parseFloat(localStorage.getItem(BCV_CACHE_KEY));
-            if (!isNaN(savedRate) && savedRate > 0) {
-                BCV_RATE = savedRate;
-            }
+            try {
+                const savedRate = parseFloat(localStorage.getItem(BCV_CACHE_KEY));
+                if (!isNaN(savedRate) && savedRate > 0) {
+                    BCV_RATE = savedRate;
+                }
+            } catch (e) {}
 
             try {
                 const response = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { cache: 'no-store' });
@@ -889,7 +1028,9 @@
                     const data = await response.json();
                     if (data && data.promedio && !isNaN(data.promedio)) {
                         BCV_RATE = parseFloat(data.promedio);
-                        localStorage.setItem(BCV_CACHE_KEY, BCV_RATE);
+                        try {
+                            localStorage.setItem(BCV_CACHE_KEY, String(BCV_RATE));
+                        } catch (e) {}
                     }
                 }
             } catch (error) {
@@ -900,12 +1041,10 @@
                 }
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
 
-                document.querySelectorAll('.price-display').forEach(el => {
-                    const usd = parseFloat(el.getAttribute('data-usd'));
-                    el.textContent = formatPrice(usd);
-                });
-
                 if (products.length > 0) renderProducts();
+                if (openModalProductId !== null) {
+                    setProductCurrency(openModalProductId, getProductCurrency(openModalProductId));
+                }
                 renderCart();
 
                 if (manual) {
@@ -914,19 +1053,14 @@
             }
         }
 
+        // Cambia la moneda únicamente del panel de cotización
         function toggleCurrency() {
             showInBs = !showInBs;
-            document.getElementById('currency-label').textContent = showInBs ? 'BS (BCV)' : '$ BCV';
-
-            document.querySelectorAll('.price-display').forEach(el => {
-                const usd = parseFloat(el.getAttribute('data-usd'));
-                el.textContent = formatPrice(usd);
-            });
-
-            renderProducts();
+            const label = document.getElementById('currency-label');
+            if (label) label.textContent = showInBs ? 'BS (BCV)' : '$ BCV';
             renderCart();
             const formattedRate = BCV_RATE.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            showToast(showInBs ? `Precios en Bolívares (Tasa BCV Bs. ${formattedRate})` : 'Precios mostrados en $ BCV');
+            showToast(showInBs ? `Cotización en Bolívares (Tasa BCV Bs. ${formattedRate})` : 'Cotización en $ BCV');
         }
 
         // =======================================================
@@ -967,8 +1101,16 @@
             let clicks = parseInt(String(rawClicks).replace(/[^\d]/g, ''), 10);
             if (isNaN(clicks)) clicks = 0;
 
-            const rawImg = String(getField(['urlfoto', 'imagen', 'foto', 'image', 'img']) || '').trim();
-            const image = buildDriveImageUrl(rawImg);
+            // Recopila múltiples imágenes si vienen separadas o en columnas adicionales (foto2, imagen2, urlfoto2, etc.)
+            const collectedImages = [];
+            for (const [key, val] of entries) {
+                const cleanKey = key.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+                if (cleanKey.includes('urlfoto') || cleanKey.includes('imagen') || cleanKey.includes('foto') || cleanKey.includes('image') || cleanKey === 'img' || /^img\d+$/.test(cleanKey)) {
+                    parseMultipleImages(val).forEach(url => {
+                        if (!collectedImages.includes(url)) collectedImages.push(url);
+                    });
+                }
+            }
 
             return {
                 id: index + 1,
@@ -980,7 +1122,8 @@
                 price: parseFloat((basePrice * IVA_MULTIPLIER).toFixed(2)),
                 specs,
                 warranty,
-                image,
+                image: collectedImages[0] || '',
+                images: collectedImages,
                 clicks,
                 model: model ? (model.toLowerCase().startsWith('mod') ? model : `Mod: ${model}`) : ''
             };
@@ -991,6 +1134,7 @@
             const grid = document.getElementById('products-grid');
             if (syncIcon) syncIcon.classList.add('fa-spin');
 
+            // 1. Pintar caché local al instante
             if (!manual && products.length === 0) {
                 try {
                     const cached = localStorage.getItem(CATALOG_CACHE_KEY);
@@ -1008,6 +1152,7 @@
                 } catch (e) {}
             }
 
+            // 2. Sincronizar con Google Sheets en segundo plano
             try {
                 const refreshParam = manual ? '&refresh=1' : '';
                 const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}${refreshParam}`, {
@@ -1116,7 +1261,7 @@
         // =======================================================
         function syncCategoryPillsUI(scrollIntoView = false) {
             const activeClasses = ['bg-supplyBlue', 'text-white', 'ring-2', 'ring-supplyYellow', 'shadow-sm'];
-            const inactiveClasses = ['bg-slate-100', 'text-slate-700', 'hover:bg-supplyBlue-soft', 'hover:text-supplyBlue'];
+            const inactiveClasses = ['bg-slate-50', 'text-slate-700', 'hover:bg-supplyBlue-soft', 'hover:text-supplyBlue'];
 
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 const rawCat = btn.dataset.category || 'todos';
@@ -1151,14 +1296,16 @@
             if (navList) {
                 navList.innerHTML = `
                     <li>
-                        <button data-category="todos" onclick="filterCategory('todos')" class="cat-pill px-4 py-2 rounded-full uppercase tracking-wide transition">
-                            🔥 Más Visitados
+                        <button data-category="todos" onclick="filterCategory('todos', true)" class="cat-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl uppercase tracking-wide transition text-left">
+                            <i class="fa-solid fa-fire text-supplyYellow w-4 text-center"></i>
+                            <span>Más Visitados</span>
                         </button>
                     </li>
                     ${uniqueCats.map(cat => `
                         <li>
-                            <button data-category="${escapeHtml(cat)}" onclick="filterCategory(this.dataset.category)" class="cat-pill px-4 py-2 rounded-full uppercase tracking-wide transition">
-                                ${escapeHtml(cat)}
+                            <button data-category="${escapeHtml(cat)}" onclick="filterCategory(this.dataset.category, true)" class="cat-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl uppercase tracking-wide transition text-left">
+                                <i class="fa-solid ${getCategoryIcon(cat)} w-4 text-center opacity-80"></i>
+                                <span class="truncate">${escapeHtml(cat)}</span>
                             </button>
                         </li>
                     `).join('')}
@@ -1176,7 +1323,7 @@
         }
 
         // =======================================================
-        // BUSCADOR INTELIGENTE A PRUEBA DE ERRORES
+        // BUSCADOR INTELIGENTE A PRUEBA DE ERRORES (FUZZY + FONÉTICO + SINÓNIMOS)
         // =======================================================
         const SEARCH_STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'sin', 'por', 'en', 'un', 'una', 'y', 'o', 'a', 'al']);
 
@@ -1544,6 +1691,7 @@
                 const safeName = escapeHtml(product.name);
                 const safeCode = escapeHtml(product.code);
                 const safeCat = escapeHtml(product.category);
+                const curr = getProductCurrency(product.id);
 
                 const visualContent = cardImg
                     ? `<img src="${escapeHtml(cardImg)}" alt="${safeName}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
@@ -1581,12 +1729,18 @@
                     </div>
 
                     <div class="mt-4 pt-3 border-t border-slate-100">
-                        <div class="flex items-baseline justify-between mb-3">
-                            <span class="font-display font-black text-xl text-supplyBlue">
-                                ${formatPrice(product.price)}
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="card-price-${product.id}" class="font-display font-black text-lg sm:text-xl text-supplyBlue truncate">
+                                ${formatPrice(product.price, curr)}
                             </span>
-                            <button onclick="openProductModal(${product.id})" class="text-[11px] font-bold text-slate-400 hover:text-supplyBlue transition">
-                                Ver ficha →
+                            <button 
+                                id="card-curr-btn-${product.id}"
+                                onclick="toggleProductCurrency(${product.id}, event)"
+                                title="Cambiar moneda solo en este producto (USD / Bs.)"
+                                class="inline-flex items-center gap-1.5 bg-supplyBlue-soft hover:bg-blue-100 text-supplyBlue border border-blue-200/80 px-2 py-1 rounded-lg text-[11px] font-extrabold transition shrink-0 active:scale-95">
+                                ${getCurrencyFlagSvg(curr)}
+                                <span>${curr}</span>
+                                <i class="fa-solid fa-repeat text-[9px] opacity-70"></i>
                             </button>
                         </div>
 
@@ -1619,37 +1773,84 @@
         }
 
         // =======================================================
-        // MODAL DE FICHA TÉCNICA, COMPARTIR ENLACE Y VISOR HD
+        // MODAL DE FICHA TÉCNICA, GALERÍA Y VISOR HD FULLSCREEN
         // =======================================================
+        function selectModalImage(productId, index) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+            const imgs = getProductImages(p);
+            if (!imgs[index]) return;
+
+            currentModalImageIndex = index;
+            const mainImg = document.getElementById('modal-main-img');
+            if (mainImg) {
+                mainImg.dataset.tried = '';
+                mainImg.src = getSizedImageUrl(imgs[index], 1600);
+            }
+
+            document.querySelectorAll('.modal-thumb-btn').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.remove('border-slate-200', 'opacity-70');
+                    btn.classList.add('border-supplyBlue', 'ring-2', 'ring-supplyYellow', 'opacity-100');
+                } else {
+                    btn.classList.remove('border-supplyBlue', 'ring-2', 'ring-supplyYellow', 'opacity-100');
+                    btn.classList.add('border-slate-200', 'opacity-70');
+                }
+            });
+        }
+
         function openProductModal(productId) {
             const p = products.find(item => item.id === productId);
             if (!p) return;
 
+            openModalProductId = productId;
+            currentModalImageIndex = 0;
+
             const modal = document.getElementById('product-modal');
             const body = document.getElementById('product-modal-body');
             const fallbackIcon = getCategoryIcon(p.category);
-            const hdImg = getSizedImageUrl(p.image, 1600);
-            const backupImg = getDriveFallbackUrl(p.image, 1200);
+            const imgs = getProductImages(p);
+            const hdImg = imgs.length > 0 ? getSizedImageUrl(imgs[0], 1600) : '';
+            const backupImg = imgs.length > 0 ? getDriveFallbackUrl(imgs[0], 1200) : '';
             const safeName = escapeHtml(p.name);
+            const curr = getProductCurrency(p.id);
+            const rateStr = BCV_RATE.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const specLines = (p.specs || '')
                 .split(/\*+/)
                 .map(s => s.replace(/^,\s*|\s*,$/g, '').trim())
                 .filter(Boolean);
 
+            const thumbnailsHtml = imgs.length > 1 ? `
+                <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    ${imgs.map((imgUrl, idx) => `
+                        <button 
+                            type="button"
+                            onclick="selectModalImage(${p.id}, ${idx})"
+                            title="Ver foto ${idx + 1}"
+                            class="modal-thumb-btn w-14 h-14 rounded-xl bg-white border-2 p-1 overflow-hidden transition ${idx === 0 ? 'border-supplyBlue ring-2 ring-supplyYellow opacity-100' : 'border-slate-200 opacity-70 hover:opacity-100'}">
+                            <img src="${escapeHtml(getSizedImageUrl(imgUrl, 200))}" alt="${safeName} foto ${idx + 1}" referrerpolicy="no-referrer" class="w-full h-full object-contain">
+                        </button>
+                    `).join('')}
+                </div>
+            ` : '';
+
             body.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center min-h-[240px] relative group">
-                        <span class="absolute top-3 left-3 z-10 ${p.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-                            ${p.stock > 0 ? 'Stock: ' + p.stock : 'Agotado'}
-                        </span>
-                        ${hdImg 
-                            ? `<img src="${escapeHtml(hdImg)}" alt="${safeName}" referrerpolicy="no-referrer" onclick="openImageLightbox(${p.id})" title="Haz clic para ampliar en alta definición" class="max-h-64 object-contain cursor-zoom-in transition-transform duration-200 hover:scale-105" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                               <div style="display:none" class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>
-                               <button onclick="openImageLightbox(${p.id})" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-supplyBlue bg-white border border-slate-200 hover:border-supplyBlue px-3 py-1 rounded-full shadow-2xs transition">
-                                   <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar foto HD
-                               </button>`
-                            : `<div class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>`
-                        }
+                    <div>
+                        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center min-h-[240px] relative group">
+                            <span class="absolute top-3 left-3 z-10 ${p.stock > 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                                ${p.stock > 0 ? 'Stock: ' + p.stock : 'Agotado'}
+                            </span>
+                            ${hdImg 
+                                ? `<img id="modal-main-img" src="${escapeHtml(hdImg)}" alt="${safeName}" referrerpolicy="no-referrer" onclick="openImageLightbox(${p.id})" title="Haz clic para ampliar en alta definición" class="max-h-64 object-contain cursor-zoom-in transition-transform duration-200 hover:scale-105" onerror="if(!this.dataset.tried && '${escapeHtml(backupImg)}'){this.dataset.tried='1';this.src='${escapeHtml(backupImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
+                                   <div style="display:none" class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>
+                                   <button onclick="openImageLightbox(${p.id})" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-supplyBlue bg-white border border-slate-200 hover:border-supplyBlue px-3 py-1 rounded-full shadow-2xs transition">
+                                       <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar foto HD
+                                   </button>`
+                                : `<div class="w-20 h-20 rounded-2xl bg-supplyBlue text-supplyYellow flex items-center justify-center text-4xl"><i class="fa-solid ${fallbackIcon}"></i></div>`
+                            }
+                        </div>
+                        ${thumbnailsHtml}
                     </div>
                     <div class="space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
@@ -1662,21 +1863,63 @@
                             <span>Unidad: <strong>${escapeHtml(p.unit)}</strong></span>
                             ${p.warranty ? `<span>Garantía: <strong class="text-emerald-700">${escapeHtml(p.warranty)}</strong></span>` : ''}
                         </div>
-                        <div class="pt-2 border-t border-slate-100">
-                            <span class="font-display font-black text-3xl text-supplyBlue">${formatPrice(p.price)}</span>
-                            <span class="block text-[11px] text-slate-400 mt-0.5">Tasa Oficial BCV</span>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                            <!-- Selector de moneda individual por producto -->
+                            <div class="relative inline-block w-full max-w-[230px]">
+                                <button 
+                                    type="button"
+                                    onclick="toggleModalCurrencyMenu(event)"
+                                    class="w-full bg-supplyBlue-soft hover:bg-blue-100/80 border border-blue-200/80 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3 transition text-left">
+                                    <div class="leading-tight">
+                                        <span id="modal-curr-code" class="block font-extrabold text-xs text-slate-900">${curr}</span>
+                                        <span id="modal-curr-name" class="block text-[11px] text-slate-600">${curr === 'VES' ? 'Bolívares' : 'Dólares BCV'}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="modal-curr-flag">${getCurrencyFlagSvg(curr)}</span>
+                                        <i class="fa-solid fa-chevron-down text-[10px] text-supplyBlue"></i>
+                                    </div>
+                                </button>
+                                <div id="modal-curr-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden">
+                                    <button type="button" onclick="setProductCurrency(${p.id}, 'USD', event)" class="w-full px-3.5 py-2.5 hover:bg-supplyBlue-soft flex items-center justify-between text-left transition">
+                                        <div class="leading-tight">
+                                            <span class="block font-extrabold text-xs text-slate-900">USD</span>
+                                            <span class="block text-[11px] text-slate-500">Dólares BCV</span>
+                                        </div>
+                                        ${getCurrencyFlagSvg('USD')}
+                                    </button>
+                                    <button type="button" onclick="setProductCurrency(${p.id}, 'VES', event)" class="w-full px-3.5 py-2.5 hover:bg-supplyBlue-soft flex items-center justify-between text-left border-t border-slate-100 transition">
+                                        <div class="leading-tight">
+                                            <span class="block font-extrabold text-xs text-slate-900">VES</span>
+                                            <span class="block text-[11px] text-slate-500">Bolívares</span>
+                                        </div>
+                                        ${getCurrencyFlagSvg('VES')}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <span id="modal-price-${p.id}" class="font-display font-black text-3xl text-supplyBlue">${formatPrice(p.price, curr)}</span>
+                                <span id="modal-rate-note" class="block text-[11px] text-slate-400 mt-0.5">${curr === 'VES' ? `Calculado a Tasa Oficial BCV (Bs. ${rateStr})` : 'Tasa Oficial BCV'}</span>
+                                <p id="modal-cashea-note" class="text-[11px] text-slate-600 mt-1.5 flex items-center gap-1.5">
+                                    ${p.price >= CASHEA_MIN_USD
+                                        ? `<i class="fa-solid fa-wallet text-emerald-600"></i> <span>Aplica Cashea • Inicial (40%): <strong class="text-supplyBlue">${formatPrice(p.price * 0.40, curr)}</strong></span>`
+                                        : `<i class="fa-solid fa-circle-info text-amber-600"></i> <span>Cashea aplica en compras desde <strong class="text-supplyBlue">${formatPrice(CASHEA_MIN_USD, curr)}</strong></span>`
+                                    }
+                                </p>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2.5 pt-2">
-                            <button onclick="quoteSingleWhatsApp(${p.id})" class="flex-1 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
-                                <i class="fa-brands fa-whatsapp text-lg"></i> Cotizar Ahora
+                        <div class="flex items-center gap-2 pt-2">
+                            <button onclick="quoteSingleWhatsApp(${p.id})" title="Cotizar por WhatsApp" class="flex-1 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95 whitespace-nowrap">
+                                <i class="fa-brands fa-whatsapp text-base sm:text-lg"></i> Cotizar
                             </button>
-                            <button onclick="addToCart(${p.id}); closeProductModal();" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
-                                <i class="fa-solid fa-cart-plus text-supplyYellow"></i> Agregar
+                            <button onclick="addToCart(${p.id}); closeProductModal();" title="Agregar a la lista de cotización" class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95 whitespace-nowrap">
+                                <i class="fa-solid fa-cart-plus text-supplyYellow text-sm sm:text-base"></i> Agregar
+                            </button>
+                            <button onclick="shareProductLink(${p.id})" title="Compartir enlace del producto" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm py-3 px-3.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95 shrink-0">
+                                <i class="fa-solid fa-share-nodes text-sm sm:text-base"></i>
                             </button>
                         </div>
-                        <button onclick="shareProductLink(${p.id})" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition border border-slate-200">
-                            <i class="fa-solid fa-share-nodes text-supplyBlue"></i> Compartir enlace del producto
-                        </button>
                     </div>
                 </div>
                 ${specLines.length > 0 ? `
@@ -1692,7 +1935,6 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // Actualiza la URL con el código del producto para facilitar compartir
             try {
                 const url = new URL(window.location.href);
                 url.searchParams.set('producto', p.code);
@@ -1701,6 +1943,7 @@
         }
 
         function closeProductModal() {
+            openModalProductId = null;
             const modal = document.getElementById('product-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -1762,15 +2005,18 @@
 
         function openImageLightbox(productId) {
             const p = products.find(item => item.id === productId);
-            if (!p || !p.image) return;
+            if (!p) return;
+            const imgs = getProductImages(p);
+            const activeImg = imgs[currentModalImageIndex] || p.image;
+            if (!activeImg) return;
 
             const lightbox = document.getElementById('image-lightbox');
             const img = document.getElementById('lightbox-img');
             const caption = document.getElementById('lightbox-caption');
 
-            img.src = getSizedImageUrl(p.image, 1600);
+            img.src = getSizedImageUrl(activeImg, 1600);
             img.alt = p.name;
-            caption.textContent = `${p.name} (Cód: ${p.code})`;
+            caption.textContent = `${p.name} (Cód: ${p.code})${imgs.length > 1 ? ` • Foto ${currentModalImageIndex + 1} de ${imgs.length}` : ''}`;
 
             lightbox.classList.remove('hidden');
             lightbox.classList.add('flex');
@@ -1783,10 +2029,15 @@
         }
 
         document.getElementById('image-lightbox').addEventListener('click', closeImageLightbox);
+        document.addEventListener('click', () => {
+            const menu = document.getElementById('modal-curr-dropdown');
+            if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+        });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
                 closeImageLightbox();
                 closeProductModal();
+                closeCategoriesDrawer();
             }
         });
 
@@ -1801,7 +2052,8 @@
             const selectEl = document.getElementById('filter-category-select');
             if (selectEl) selectEl.value = activeCategory;
 
-            syncCategoryPillsUI(true);
+            closeCategoriesDrawer();
+            syncCategoryPillsUI(false);
             toggleCarouselVisibility();
             renderProducts();
             if (scrollToCatalog) {
@@ -1967,7 +2219,7 @@
                 `;
                 subtotalEl.textContent = formatPrice(0);
                 totalEl.textContent = formatPrice(0);
-                casheaEl.innerHTML = `Inicial Cashea (40%): <strong class="text-supplyBlue">${formatPrice(0)}</strong>`;
+                casheaEl.innerHTML = `Cashea disponible en compras desde <strong class="text-supplyBlue">${formatPrice(CASHEA_MIN_USD)}</strong>`;
                 checkoutBtn.disabled = true;
                 return;
             }
@@ -2005,7 +2257,12 @@
 
             subtotalEl.textContent = formatPrice(totalUsd);
             totalEl.textContent = formatPrice(totalUsd);
-            casheaEl.innerHTML = `Inicial Cashea (40%): <strong class="text-supplyBlue">${formatPrice(totalUsd * 0.40)}</strong>`;
+            if (totalUsd >= CASHEA_MIN_USD) {
+                casheaEl.innerHTML = `<span class="text-emerald-700 font-bold">¡Aplica Cashea!</span> Inicial (40%): <strong class="text-supplyBlue">${formatPrice(totalUsd * 0.40)}</strong>`;
+            } else {
+                const missingUsd = CASHEA_MIN_USD - totalUsd;
+                casheaEl.innerHTML = `<span class="text-amber-700 font-semibold">Mínimo Cashea: ${formatPrice(CASHEA_MIN_USD)}</span> (te faltan <strong class="text-supplyBlue">${formatPrice(missingUsd)}</strong>)`;
+            }
         }
 
         // =======================================================
@@ -2017,7 +2274,9 @@
 
             sendAnalytics({ action: 'click', codigo: p.code });
 
-            const msg = `Hola *SupplyParts Venezuela C.A.* 👋, deseo cotizar el siguiente artículo:\n\n• *${p.name}*\n• Código: ${p.code}\n• Precio publicado: $ BCV ${p.price.toFixed(2)}\n\n¿Tienen disponibilidad inmediata?`;
+            const curr = getProductCurrency(p.id);
+            const priceText = formatPrice(p.price, curr);
+            const msg = `Hola *SupplyParts Venezuela C.A.* 👋, deseo cotizar el siguiente artículo:\n\n• *${p.name}*\n• Código: ${p.code}\n• Precio publicado: ${priceText}\n\n¿Tienen disponibilidad inmediata?`;
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
