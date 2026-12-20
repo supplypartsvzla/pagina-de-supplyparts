@@ -538,30 +538,31 @@
 
     <!-- Slide-Over Quote / Cart Drawer -->
     <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="toggleCart()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col justify-between">
-            <div class="bg-supplyBlue text-white p-5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-file-invoice-dollar text-supplyYellow text-lg"></i>
-                    <h3 class="font-display font-extrabold text-base sm:text-lg">Lista de Cotización</h3>
+            <div class="border-t border-slate-200 p-5 bg-slate-50 space-y-3.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="cart-payment-method" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Método de Pago</label>
+                        <select id="cart-payment-method" class="w-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:border-supplyBlue">
+                            <option value="Por definir">Por definir</option>
+                            <option value="Pago Móvil (BCV)">Pago Móvil (BCV)</option>
+                            <option value="Zelle">Zelle</option>
+                            <option value="Cashea">Cashea</option>
+                            <option value="Binance Pay">Binance Pay</option>
+                            <option value="Efectivo $">Efectivo $</option>
+                            <option value="Transferencia">Transferencia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cart-delivery-method" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Entrega / Envío</label>
+                        <select id="cart-delivery-method" class="w-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:border-supplyBlue">
+                            <option value="Por coordinar">Por coordinar</option>
+                            <option value="Retiro en Tienda (Maracay)">Retiro en Tienda</option>
+                            <option value="Envío Nacional (Zoom / Tealca / MRW)">Envío Nacional</option>
+                            <option value="Delivery Coordinado">Delivery</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button 
-                        onclick="toggleCurrency()" 
-                        title="Cambiar moneda del total de la cotización"
-                        class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition">
-                        <span class="w-1.5 h-1.5 rounded-full bg-supplyYellow"></span>
-                        <span id="currency-label">$ BCV</span>
-                    </button>
-                    <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
 
-            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
-
-            <div class="border-t border-slate-200 p-5 bg-slate-50 space-y-4">
                 <div class="space-y-1.5 text-sm">
                     <div class="flex justify-between text-slate-500">
                         <span>Subtotal</span>
@@ -957,16 +958,26 @@
                 const modalPriceEl = document.getElementById(`modal-price-${productId}`);
                 if (modalPriceEl) modalPriceEl.textContent = formatPrice(p.price, curr);
 
-                const codeEl = document.getElementById('modal-curr-code');
-                const nameEl = document.getElementById('modal-curr-name');
-                const flagEl = document.getElementById('modal-curr-flag');
+                const usdBtn = document.getElementById('modal-curr-btn-USD');
+                const vesBtn = document.getElementById('modal-curr-btn-VES');
                 const rateNoteEl = document.getElementById('modal-rate-note');
                 const modalCasheaEl = document.getElementById('modal-cashea-note');
-                const dropdownEl = document.getElementById('modal-curr-dropdown');
 
-                if (codeEl) codeEl.textContent = curr;
-                if (nameEl) nameEl.textContent = curr === 'VES' ? 'Bolívares' : 'Dólares BCV';
-                if (flagEl) flagEl.innerHTML = getCurrencyFlagSvg(curr);
+                if (usdBtn && vesBtn) {
+                    const activeCls = ['bg-supplyBlue', 'text-white', 'shadow-sm'];
+                    const inactiveCls = ['text-slate-600', 'hover:text-supplyBlue', 'hover:bg-white/60'];
+                    if (curr === 'USD') {
+                        usdBtn.classList.add(...activeCls);
+                        usdBtn.classList.remove(...inactiveCls);
+                        vesBtn.classList.remove(...activeCls);
+                        vesBtn.classList.add(...inactiveCls);
+                    } else {
+                        vesBtn.classList.add(...activeCls);
+                        vesBtn.classList.remove(...inactiveCls);
+                        usdBtn.classList.remove(...activeCls);
+                        usdBtn.classList.add(...inactiveCls);
+                    }
+                }
                 if (rateNoteEl) {
                     const rateStr = BCV_RATE.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     rateNoteEl.textContent = curr === 'VES' ? `Calculado a Tasa Oficial BCV (Bs. ${rateStr})` : 'Tasa Oficial BCV';
@@ -976,7 +987,6 @@
                         ? `<i class="fa-solid fa-wallet text-emerald-600"></i> <span>Aplica Cashea • Inicial (40%): <strong class="text-supplyBlue">${formatPrice(p.price * 0.40, curr)}</strong></span>`
                         : `<i class="fa-solid fa-circle-info text-amber-600"></i> <span>Cashea aplica en compras desde <strong class="text-supplyBlue">${formatPrice(CASHEA_MIN_USD, curr)}</strong></span>`;
                 }
-                if (dropdownEl) dropdownEl.classList.add('hidden');
             }
         }
 
@@ -984,12 +994,6 @@
             if (event) event.stopPropagation();
             const current = getProductCurrency(productId);
             setProductCurrency(productId, current === 'USD' ? 'VES' : 'USD', event);
-        }
-
-        function toggleModalCurrencyMenu(event) {
-            if (event) event.stopPropagation();
-            const menu = document.getElementById('modal-curr-dropdown');
-            if (menu) menu.classList.toggle('hidden');
         }
 
         // =======================================================
@@ -1825,37 +1829,24 @@
                         </div>
 
                         <div class="pt-2 border-t border-slate-100 space-y-2.5">
-                            <!-- Selector de moneda individual por producto -->
-                            <div class="relative inline-block w-full max-w-[230px]">
+                            <!-- Botones directos para cambiar moneda solo en este producto -->
+                            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
                                 <button 
+                                    id="modal-curr-btn-USD"
                                     type="button"
-                                    onclick="toggleModalCurrencyMenu(event)"
-                                    class="w-full bg-supplyBlue-soft hover:bg-blue-100/80 border border-blue-200/80 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3 transition text-left">
-                                    <div class="leading-tight">
-                                        <span id="modal-curr-code" class="block font-extrabold text-xs text-slate-900">${curr}</span>
-                                        <span id="modal-curr-name" class="block text-[11px] text-slate-600">${curr === 'VES' ? 'Bolívares' : 'Dólares BCV'}</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span id="modal-curr-flag">${getCurrencyFlagSvg(curr)}</span>
-                                        <i class="fa-solid fa-chevron-down text-[10px] text-supplyBlue"></i>
-                                    </div>
+                                    onclick="setProductCurrency(${p.id}, 'USD', event)"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${curr === 'USD' ? 'bg-supplyBlue text-white shadow-sm' : 'text-slate-600 hover:text-supplyBlue hover:bg-white/60'}">
+                                    ${getCurrencyFlagSvg('USD')}
+                                    <span>USD ($)</span>
                                 </button>
-                                <div id="modal-curr-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden">
-                                    <button type="button" onclick="setProductCurrency(${p.id}, 'USD', event)" class="w-full px-3.5 py-2.5 hover:bg-supplyBlue-soft flex items-center justify-between text-left transition">
-                                        <div class="leading-tight">
-                                            <span class="block font-extrabold text-xs text-slate-900">USD</span>
-                                            <span class="block text-[11px] text-slate-500">Dólares BCV</span>
-                                        </div>
-                                        ${getCurrencyFlagSvg('USD')}
-                                    </button>
-                                    <button type="button" onclick="setProductCurrency(${p.id}, 'VES', event)" class="w-full px-3.5 py-2.5 hover:bg-supplyBlue-soft flex items-center justify-between text-left border-t border-slate-100 transition">
-                                        <div class="leading-tight">
-                                            <span class="block font-extrabold text-xs text-slate-900">VES</span>
-                                            <span class="block text-[11px] text-slate-500">Bolívares</span>
-                                        </div>
-                                        ${getCurrencyFlagSvg('VES')}
-                                    </button>
-                                </div>
+                                <button 
+                                    id="modal-curr-btn-VES"
+                                    type="button"
+                                    onclick="setProductCurrency(${p.id}, 'VES', event)"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${curr === 'VES' ? 'bg-supplyBlue text-white shadow-sm' : 'text-slate-600 hover:text-supplyBlue hover:bg-white/60'}">
+                                    ${getCurrencyFlagSvg('VES')}
+                                    <span>Bs. (BCV)</span>
+                                </button>
                             </div>
 
                             <div>
@@ -1989,10 +1980,6 @@
         }
 
         document.getElementById('image-lightbox').addEventListener('click', closeImageLightbox);
-        document.addEventListener('click', () => {
-            const menu = document.getElementById('modal-curr-dropdown');
-            if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
-        });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
                 closeImageLightbox();
@@ -2242,18 +2229,59 @@
 
         function checkoutWhatsApp() {
             if (cart.length === 0) return;
-            let message = "Hola *SupplyParts Venezuela C.A.* 👋, me gustaría solicitar cotización/pedido de los siguientes productos:\n\n";
-            let total = 0;
 
-            cart.forEach(item => {
-                const sub = item.price * item.qty;
-                total += sub;
-                message += `• (${item.qty}x) *${item.name}* [Cód: ${item.code}] - $ BCV ${sub.toFixed(2)}\n`;
+            const paymentMethod = document.getElementById('cart-payment-method')?.value || 'Por definir';
+            const deliveryMethod = document.getElementById('cart-delivery-method')?.value || 'Por coordinar';
+            const rateFormatted = BCV_RATE.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            let totalUsd = 0;
+            let totalUnits = 0;
+
+            const lines = [
+                '📋 *SOLICITUD DE COTIZACIÓN / PEDIDO*',
+                'Hola *SupplyParts Venezuela C.A.* 👋, deseo confirmar el siguiente pedido:',
+                '',
+                '━━━━━━━━━━━━━━━━━━━━',
+                '🛒 *DETALLE DEL PEDIDO:*',
+                ''
+            ];
+
+            cart.forEach((item, index) => {
+                const subUsd = item.price * item.qty;
+                const subBs = (subUsd * BCV_RATE).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                totalUsd += subUsd;
+                totalUnits += item.qty;
+
+                lines.push(`*${index + 1}. ${item.name}*`);
+                lines.push(`   • Código: ${item.code}`);
+                lines.push(`   • Cantidad: ${item.qty} x $ BCV ${item.price.toFixed(2)}`);
+                lines.push(`   • Subtotal: *$ BCV ${subUsd.toFixed(2)}* (Bs. ${subBs})`);
+                lines.push('');
             });
 
-            message += `\n*Total Estimado:* $ BCV ${total.toFixed(2)} (Bs. ${(total * BCV_RATE).toFixed(2)})\n`;
-            message += `¿Me confirman disponibilidad y método de pago/envío?`;
+            const totalBsFormatted = (totalUsd * BCV_RATE).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+            lines.push('━━━━━━━━━━━━━━━━━━━━');
+            lines.push('💰 *RESUMEN:*');
+            lines.push(`• Artículos: ${cart.length} (${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'})`);
+            lines.push(`• Tasa BCV: Bs. ${rateFormatted}`);
+            lines.push(`• *Total $ BCV:* *$ ${totalUsd.toFixed(2)}*`);
+            lines.push(`• *Total Bolívares:* *Bs. ${totalBsFormatted}*`);
+
+            if (totalUsd >= CASHEA_MIN_USD) {
+                const initialUsd = (totalUsd * 0.40).toFixed(2);
+                const initialBs = (totalUsd * 0.40 * BCV_RATE).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                lines.push(`• Inicial Cashea (40%): $ ${initialUsd} (Bs. ${initialBs})`);
+            }
+
+            lines.push('');
+            lines.push('📦 *DATOS DE PREFERENCIA:*');
+            lines.push(`• Método de pago: ${paymentMethod}`);
+            lines.push(`• Entrega / Envío: ${deliveryMethod}`);
+            lines.push('━━━━━━━━━━━━━━━━━━━━');
+            lines.push('¿Me confirman disponibilidad para concretar el pedido? ¡Gracias!');
+
+            const message = lines.join('\n');
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
         }
 
