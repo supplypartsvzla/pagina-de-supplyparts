@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" class="scroll-smooth overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,7 +63,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-supplyYellow selection:text-supplyBlue">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-supplyYellow selection:text-supplyBlue overflow-x-hidden">
 
     <!-- Top Announcement Bar -->
     <div class="bg-supplyBlue-dark text-white text-xs sm:text-sm py-2 px-4 border-b border-white/10">
@@ -89,24 +89,24 @@
     </div>
 
     <!-- Main Sticky Header -->
-    <header class="sticky top-0 z-40 bg-supplyBlue shadow-lg shadow-supplyBlue/20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex items-center justify-between gap-3 sm:gap-4">
+    <header class="sticky top-0 z-40 bg-supplyBlue shadow-lg shadow-supplyBlue/20 w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5">
+            <div class="flex items-center justify-between gap-2 sm:gap-4">
                 
                 <!-- Left Group: Hamburger Categories Button + Brand Logo -->
-                <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
                     <button 
                         onclick="toggleCategoriesDrawer()" 
                         aria-label="Abrir menú de categorías"
                         title="Categorías de productos"
-                        class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 shrink-0">
+                        class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 shrink-0">
                         <i class="fa-solid fa-bars text-base sm:text-lg text-supplyYellow"></i>
                         <span class="hidden lg:inline">Categorías</span>
                     </button>
 
                     <!-- Brand Logo -->
-                    <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-                        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 shadow-md overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+                        <div class="w-9 h-9 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 shadow-md overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                             <img 
                                 src="Logo Supply.jpg" 
                                 alt="Logo SupplyParts Venezuela C.A." 
@@ -114,11 +114,11 @@
                                 onerror="this.onerror=null; this.src='https://placehold.co/120x120/0a369d/fcc000?text=SP';"
                             >
                         </div>
-                        <div class="flex flex-col">
-                            <span class="font-display font-extrabold text-lg sm:text-2xl tracking-tight text-white leading-none">
+                        <div class="flex flex-col min-w-0">
+                            <span class="font-display font-extrabold text-base sm:text-2xl tracking-tight text-white leading-none truncate">
                                 Supply<span class="text-supplyYellow">parts</span>
                             </span>
-                            <span class="text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100 mt-1">
+                            <span class="text-[9px] sm:text-[11px] font-semibold tracking-wide text-blue-100 mt-0.5 sm:mt-1 truncate">
                                 Venezuela C.A. RIF: J-40865897-6
                             </span>
                         </div>
@@ -161,7 +161,7 @@
                 </div>
 
                 <!-- Right Actions: WhatsApp & Cart -->
-                <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <button 
                         onclick="openWhatsAppGeneral()"
                         class="hidden sm:flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow transition">
@@ -171,8 +171,8 @@
 
                     <button 
                         onclick="toggleCart()" 
-                        class="relative bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold px-3.5 sm:px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition active:scale-95">
-                        <i class="fa-solid fa-cart-shopping text-base sm:text-lg"></i>
+                        class="relative bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl flex items-center gap-1.5 sm:gap-2 shadow-md transition active:scale-95">
+                        <i class="fa-solid fa-cart-shopping text-sm sm:text-lg"></i>
                         <span class="hidden lg:inline text-sm">Cotización</span>
                         <span id="cart-count" class="bg-supplyBlue text-white text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center">
                             0
@@ -182,7 +182,7 @@
             </div>
 
             <!-- Mobile Search Bar -->
-            <div class="mt-3 md:hidden">
+            <div class="mt-2.5 md:hidden">
                 <div class="relative w-full flex items-center">
                     <input 
                         type="text" 
@@ -207,46 +207,36 @@
             </div>
         </div>
 
-        <!-- Horizontal Trust Benefits Strip (Replaces Categories Bar) -->
-        <div class="bg-white border-t border-slate-200 overflow-x-auto shadow-xs">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-                <div class="flex items-center justify-between gap-4 sm:gap-6 whitespace-nowrap">
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
-                            <i class="fa-solid fa-truck-fast"></i>
-                        </div>
-                        <div class="leading-tight">
-                            <h4 class="font-bold text-xs text-slate-900">Envíos a Todo el País</h4>
-                            <p class="text-[10px] text-slate-500 hidden xl:block">Despacho rápido por Zoom, Tealca y MRW</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+        <!-- Horizontal Trust Benefits Strip -->
+        <div class="bg-white border-t border-slate-200 shadow-xs">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2">
+                <div class="flex flex-wrap items-center justify-center sm:justify-around gap-x-4 gap-y-2 sm:gap-6">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-xs sm:text-sm shrink-0">
                             <i class="fa-solid fa-wallet"></i>
                         </div>
                         <div class="leading-tight">
-                            <h4 class="font-bold text-xs text-slate-900">Compra con Cashea</h4>
+                            <h4 class="font-bold text-[11px] sm:text-xs text-slate-900">Compra con Cashea</h4>
                             <p class="text-[10px] text-slate-500 hidden xl:block">Compra mínima $25 • Cuotas sin interés</p>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-xs sm:text-sm shrink-0">
                             <i class="fa-solid fa-award"></i>
                         </div>
                         <div class="leading-tight">
-                            <h4 class="font-bold text-xs text-slate-900">Marcas Líderes</h4>
+                            <h4 class="font-bold text-[11px] sm:text-xs text-slate-900">Marcas Líderes</h4>
                             <p class="text-[10px] text-slate-500 hidden xl:block">Hikvision, Dahua, Ubiquiti, Total, Hagroy y más</p>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <div class="w-8 h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-sm shrink-0">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-supplyBlue text-supplyYellow flex items-center justify-center text-xs sm:text-sm shrink-0">
                             <i class="fa-solid fa-headset"></i>
                         </div>
                         <div class="leading-tight">
-                            <h4 class="font-bold text-xs text-slate-900">Soporte para Proyectos</h4>
+                            <h4 class="font-bold text-[11px] sm:text-xs text-slate-900">Soporte para Proyectos</h4>
                             <p class="text-[10px] text-slate-500 hidden xl:block">Asesoría técnica en redes, CCTV y cercos</p>
                         </div>
                     </div>
