@@ -1147,38 +1147,38 @@
         }
 
         function clearSearchInput() {
-            currentSearchQuery = '';
-            const inputD = document.getElementById('search-input');
-            const inputM = document.getElementById('search-input-mobile');
-            if (inputD) inputD.value = '';
-            if (inputM) inputM.value = '';
-            toggleClearButtons();
-            applyFilters();
-        }
-
-        function resetFilters() {
-            currentCategory = 'todos';
-            clearSearchInput();
-            const sort = document.getElementById('sort-select');
-            if (sort) sort.value = 'featured';
+        function updateHeroVisibility() {
             const hero = document.getElementById('hero-carousel-section');
-            if (hero) hero.classList.remove('hidden');
-            filterCategory('todos', false);
+            if (hero) {
+                hero.classList.toggle('hidden', currentCategory !== 'todos' || currentSearchQuery !== '');
+            }
         }
 
-        function resetPaginationAndRender() {
+        function filterCategory(cat, scrollToCatalog = false) {
+            currentCategory = cat || 'todos';
             itemsToShow = PAGE_SIZE;
-            applyFilters();
-        }
+            closeCategoriesDrawer();
 
-        function loadMoreProducts() {
-            itemsToShow += PAGE_SIZE;
-            renderProducts();
-        }
+            updateHeroVisibility();
 
+            const select = document.getElementById('filter-category-select');
+            if (select) select.value = currentCategory;
+// ... existing code ... -->
         function applyFilters() {
             const q = normalizeText(currentSearchQuery);
             const sortVal = document.getElementById('sort-select')?.value || 'featured';
+
+            // Ocultar los banners si hay una búsqueda activa o una categoría seleccionada
+            updateHeroVisibility();
+
+            const title = document.getElementById('catalog-section-title');
+            if (title) {
+                if (currentSearchQuery !== '') {
+                    title.textContent = `🔍 Resultados para: "${currentSearchQuery}"`;
+                } else {
+                    title.textContent = currentCategory === 'todos' ? '🔥 Productos Más Visitados' : `📦 ${currentCategory}`;
+                }
+            }
 
             filteredProducts = allProducts.filter(p => {
                 if (p.stock <= 0) return false;
