@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador | SupplyParts Venezuela C.A.</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        supplyBlue: {
+                            DEFAULT: '#0a369d',
+                            dark: '#07256e',
+                            light: '#164bc7',
+                            soft: '#eef3ff'
+                        },
+                        supplyYellow: {
+                            DEFAULT: '#fcc000',
+                            hover: '#e5ae00',
+                            light: '#fff8db'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #0a369d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #07256e; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ======================================================= -->
+    <!-- PANTALLA DE ACCESO (LOGIN POR PIN)                      -->
+    <!-- ======================================================= -->
+    <div id="login-screen" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-supplyBlue-dark via-supplyBlue to-supplyBlue-light">
+        <div class="bg-white rounded-3xl shadow-2xl border-4 border-supplyYellow max-w-md w-full p-7 sm:p-9 text-center">
+            <div class="w-16 h-16 rounded-full bg-white p-1 shadow-md border-2 border-supplyBlue mx-auto mb-4 overflow-hidden flex items-center justify-center">
+                <img 
+                    src="Logo Supply.jpg" 
+                    alt="Logo SupplyParts" 
+                    class="w-full h-full object-contain rounded-full"
+                    onerror="this.onerror=null; this.src='https://placehold.co/120x120/0a369d/fcc000?text=SP';"
+                >
+            </div>
+
+            <span class="inline-block bg-supplyBlue-soft text-supplyBlue text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                Panel Independiente
+            </span>
+            <h1 class="font-display font-extrabold text-2xl text-slate-900">
+                Supply<span class="text-supplyBlue">parts</span> Admin
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5 mb-6">
+                Ingresa tu PIN de administrador para gestionar el carrusel de imágenes y videos de la tienda.
+            </p>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <input 
+                        type="password" 
+                        id="pin-input"
+                        placeholder="PIN de acceso (por defecto: 2026)"
+                        autocomplete="off"
+                        required
+                        class="w-full text-center tracking-widest font-extrabold text-lg bg-slate-50 border-2 border-slate-200 focus:border-supplyBlue rounded-2xl px-4 py-3.5 focus:outline-none transition"
+                    >
+                    <p id="login-error" class="hidden text-xs font-bold text-rose-600 mt-2">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> PIN incorrecto. Intenta nuevamente.
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold py-3.5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-unlock-keyhole text-supplyYellow"></i>
+                    <span>Entrar al Panel</span>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <a href="index.html" class="text-xs font-bold text-slate-500 hover:text-supplyBlue transition inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Volver a la tienda principal
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- PANEL PRINCIPAL (DASHBOARD)                             -->
+    <!-- ======================================================= -->
+    <div id="admin-app" class="hidden flex-1 flex flex-col">
+
+        <!-- Header Superior -->
+        <header class="sticky top-0 z-30 bg-supplyBlue text-white shadow-lg border-b-4 border-supplyYellow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white p-0.5 overflow-hidden shrink-0">
+                        <img 
+                            src="Logo Supply.jpg" 
+                            alt="SupplyParts Logo" 
+                            class="w-full h-full object-contain rounded-full"
+                            onerror="this.onerror=null; this.src='https://placehold.co/100x100/0a369d/fcc000?text=SP';"
+                        >
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-lg sm:text-xl leading-none">
+                            Admin <span class="text-supplyYellow">SupplyParts</span>
+                        </h1>
+                        <p class="text-[11px] text-blue-200 mt-0.5">Gestor de Carrusel (Imágenes y Videos)</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-xs font-semibold px-3 py-1.5 rounded-xl">
+                        <span class="w-2 h-2 rounded-full bg-supplyYellow"></span>
+                        <span>Local + Nube</span>
+                    </span>
+
+                    <a href="index.html" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-store text-supplyYellow"></i>
+                        <span>Ver Tienda</span>
+                    </a>
+
+                    <button onclick="logout()" class="bg-rose-500/90 hover:bg-rose-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+
+            <!-- Sección 1: Vista Previa en Vivo del Carrusel -->
+            <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display font-extrabold text-base sm:text-lg text-supplyBlue flex items-center gap-2">
+                            <i class="fa-solid fa-eye text-supplyYellow"></i>
+                            <span>Vista Previa en Vivo</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Así verán el carrusel tus clientes en PC y en teléfono.</p>
+                    </div>
+
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="preview-btn-desktop" onclick="setPreviewMode('desktop')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-supplyBlue text-white shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-desktop"></i> PC
+                        </button>
+                        <button id="preview-btn-mobile" onclick="setPreviewMode('mobile')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-supplyBlue transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-mobile-screen"></i> Teléfono
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-6 bg-slate-100/80 flex justify-center">
+                    <div id="preview-wrapper" class="w-full transition-all duration-300 rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-supplyBlue-dark relative select-none">
+                        <div id="preview-track" class="relative w-full h-[220px] sm:h-[320px]"></div>
+
+                        <button onclick="prevPreviewSlide()" aria-label="Anterior" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/25 flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <button onclick="nextPreviewSlide()" aria-label="Siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/25 flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+
+                        <div id="preview-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 2: Formulario + Lista de Slides -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Formulario Agregar / Editar Slide -->
+                <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <h2 id="form-title" class="font-display font-extrabold text-base sm:text-lg text-supplyBlue flex items-center gap-2">
+                            <i class="fa-solid fa-circle-plus text-supplyYellow"></i>
+                            <span>Agregar Nuevo Slide</span>
+                        </h2>
+                        <button id="cancel-edit-btn" type="button" onclick="resetForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                    <form id="slide-form" onsubmit="saveSlide(event)" class="space-y-4">
+                        <input type="hidden" id="edit-index" value="-1">
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Archivo</label>
+                            <select id="slide-type" onchange="toggleFormFields()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-supplyBlue">
+                                <option value="image">Imagen (JPG, PNG, WebP o Google Drive)</option>
+                                <option value="video">Video Corto (MP4 o WebM)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Enlace Principal (PC / General) *</label>
+                            <input 
+                                type="text" 
+                                id="slide-src" 
+                                required
+                                placeholder="https://drive.google.com/file/d/... o URL directa"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-supplyBlue"
+                            >
+                            <p class="text-[11px] text-slate-400 mt-1">Si usas Google Drive, asegúrate de compartir el archivo como <strong>"Cualquier persona con el enlace"</strong>.</p>
+                        </div>
+
+                        <div id="mobile-src-group">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Imagen para Teléfono (Opcional)</label>
+                            <input 
+                                type="text" 
+                                id="slide-mobile-src"
+                                placeholder="Opcional: medida 1080×600 px para móvil"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-supplyBlue"
+                            >
+                        </div>
+
+                        <div id="poster-group" class="hidden">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Imagen de Portada / Poster del Video (Opcional)</label>
+                            <input 
+                                type="text" 
+                                id="slide-poster"
+                                placeholder="Enlace de imagen miniatura mientras carga el video"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-supplyBlue"
+                            >
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Título / Descripción</label>
+                            <input 
+                                type="text" 
+                                id="slide-alt"
+                                placeholder="Ej. Promoción Kits Hikvision 4 Cámaras"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-supplyBlue"
+                            >
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div id="duration-group">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Duración (segundos)</label>
+                                <input 
+                                    type="number" 
+                                    id="slide-duration"
+                                    min="2" 
+                                    max="30" 
+                                    value="5"
+                                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-supplyBlue"
+                                >
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Al hacer clic (Opcional)</label>
+                                <select id="slide-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-supplyBlue">
+                                    <option value="">Solo mostrar banner</option>
+                                    <option value="WHATSAPP">Abrir WhatsApp</option>
+                                    <option value="CCTV">Ir a CCTV</option>
+                                    <option value="ALARMAS">Ir a ALARMAS</option>
+                                    <option value="BATERIAS">Ir a BATERIAS</option>
+                                    <option value="CERCO ELECTRICO">Ir a CERCO ELECTRICO</option>
+                                    <option value="COMPUTACION">Ir a COMPUTACION</option>
+                                    <option value="ELECTRICIDAD">Ir a ELECTRICIDAD</option>
+                                    <option value="FIBRA OPTICA">Ir a FIBRA OPTICA</option>
+                                    <option value="HERRAMIENTAS">Ir a HERRAMIENTAS</option>
+                                    <option value="PORTON ELECTRICO">Ir a PORTON ELECTRICO</option>
+                                    <option value="RACKS">Ir a RACKS</option>
+                                    <option value="REDES">Ir a REDES</option>
+                                    <option value="SISTEMA DE INCENDIO">Ir a SISTEMA DE INCENDIO</option>
+                                    <option value="UPS - PROTECTORES">Ir a UPS - PROTECTORES</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="save-slide-btn" class="w-full bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Agregar al Carrusel</span>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Lista de Slides Activos y Publicación -->
+                <section class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                            <h2 class="font-display font-extrabold text-base sm:text-lg text-slate-900">
+                                Slides en el Carrusel (<span id="slides-count" class="text-supplyBlue">0</span>)
+                            </h2>
+                            <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                Recomendado: 1600 × 520 px (WebP / JPG)
+                            </span>
+                        </div>
+
+                        <div id="slides-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Caja de Publicación Global -->
+                    <div class="bg-white rounded-3xl border border-blue-200 shadow-sm p-5 sm:p-6 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-supplyBlue-soft text-supplyBlue flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-extrabold text-sm sm:text-base text-supplyBlue">Publicar para Todos los Clientes</h3>
+                                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                    Al guardar, los cambios se sincronizan automáticamente en este navegador y se envían a tu <strong>Google Apps Script</strong>. Si deseas guardarlos directamente en tu código de GitHub Pages o ver el código necesario para tu Google Sheet, usa los botones de abajo.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button onclick="saveToCloudManual()" id="btn-sync-cloud" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>Guardar en Google Sheets</span>
+                            </button>
+
+                            <button onclick="downloadCarouselJson()" class="bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Descargar carousel.json</span>
+                            </button>
+
+                            <button onclick="copyCarouselCode()" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-code text-supplyYellow"></i>
+                                <span>Copiar Código JS</span>
+                            </button>
+
+                            <button onclick="openScriptHelpModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-question text-supplyBlue"></i>
+                                <span>Configurar Apps Script</span>
+                            </button>
+
+                            <button id="reset-default-btn" onclick="resetToDefault()" class="ml-auto bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 font-bold text-xs px-3.5 py-2.5 rounded-xl transition">
+                                Restaurar por defecto
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Ayuda: Código para Google Apps Script -->
+    <div id="script-help-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeScriptHelpModal()" class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs"></div>
+        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-hidden shadow-2xl border border-slate-200 z-10 flex flex-col">
+            <div class="bg-supplyBlue text-white px-5 py-4 flex items-center justify-between border-b-4 border-supplyYellow">
+                <h3 class="font-display font-extrabold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-file-code text-supplyYellow"></i>
+                    <span>Conectar Carrusel a Google Sheets (Opcional)</span>
+                </h3>
+                <button onclick="closeScriptHelpModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600">
+                <p>
+                    Para que cualquier cambio que hagas en este panel se guarde en la nube y aparezca automáticamente en todos los teléfonos y computadoras (sin tener que tocar GitHub), pega estas líneas en tu proyecto de <strong>Google Apps Script</strong>:
+                </p>
+                <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 font-mono text-[11px] overflow-x-auto leading-relaxed">
+<pre id="apps-script-snippet">// 1. Dentro de doGet(e), agrega esto al inicio:
+if (e && e.parameter && e.parameter.action === 'getCarousel') {
+  const saved = PropertiesService.getScriptProperties().getProperty('CAROUSEL_SLIDES');
+  const slides = saved ? JSON.parse(saved) : [];
+  return ContentService.createTextOutput(JSON.stringify({ slides }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// 2. Dentro de doPost(e), agrega esto después de parsear el JSON (body):
+if (body && body.action === 'saveCarousel' && Array.isArray(body.slides)) {
+  PropertiesService.getScriptProperties().setProperty('CAROUSEL_SLIDES', JSON.stringify(body.slides));
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button onclick="copyAppsScriptSnippet()" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy text-supplyYellow"></i> Copiar código Apps Script
+                    </button>
+                    <button onclick="closeScriptHelpModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-supplyBlue text-white px-4 py-3 rounded-xl shadow-xl border-l-4 border-supplyYellow flex items-center gap-3 text-sm font-semibold">
+            <i class="fa-solid fa-circle-check text-supplyYellow"></i>
+            <span id="toast-msg">Guardado</span>
+        </div>
+    </div>
+
+    <script>
+        // =======================================================
+        // CONFIGURACIÓN (COINCIDE CON index.html)
+        // =======================================================
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCVCU5HRXE8YMfuwOCJCE4ZpqVvhwH5kqeFBH0QhSgW69V5e3a9UKHuJi794VMePBq/exec";
+        const CAROUSEL_STORAGE_KEY = 'supplyparts_carousel_slides_v1';
+        const ADMIN_SESSION_KEY = 'supplyparts_admin_logged_in';
+        const ADMIN_PIN = '2026'; // Cambia este PIN cuando desees
+
+        const DEFAULT_CAROUSEL_SLIDES = [
+            {
+                type: 'image',
+                src: 'https://placehold.co/1600x520/0a369d/fcc000?text=Banner+1+-+Seguridad+Electronica+y+CCTV',
+                alt: 'Promoción Seguridad Electrónica y CCTV',
+                duration: 5000
+            },
+            {
+                type: 'image',
+                src: 'https://placehold.co/1600x520/07256e/ffffff?text=Banner+2+-+Redes,+Fibra+Optica+y+Energia',
+                alt: 'Promoción Redes, Fibra Óptica y Energía',
+                duration: 5000
+            },
+            {
+                type: 'image',
+                src: 'https://placehold.co/1600x520/164bc7/fcc000?text=Banner+3+-+Herramientas+y+Cercos+Electricos',
+                alt: 'Promoción Herramientas y Cercos Eléctricos',
+                duration: 5000
+            }
+        ];
+
+        // =======================================================
+        // ESTADO
+        // =======================================================
+        let slides = [];
+        let previewIndex = 0;
+        let previewTimer = null;
+        let previewMode = 'desktop'; // 'desktop' | 'mobile'
+        let confirmResetPending = false;
+
+        // =======================================================
+        // UTILIDADES
+        // =======================================================
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function extractDriveId(urlOrId) {
+            const str = String(urlOrId || '').trim();
+            if (!str) return '';
+            const match = str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) return match[1];
+            if (!str.startsWith('http') && /^[a-zA-Z0-9_-]{15,}$/.test(str)) return str;
+            return '';
+        }
+
+        function buildDriveImageUrl(urlOrId) {
+            const str = String(urlOrId || '').trim();
+            if (!str) return '';
+            if (str.includes('lh3.googleusercontent.com/d/')) {
+                return str.replace(/=[ws]\d+$/i, '');
+            }
+            const id = extractDriveId(str);
+            if (id) return `https://lh3.googleusercontent.com/d/${id}`;
+            return str;
+        }
+
+        function getSizedImageUrl(url, width = 1200) {
+            if (!url) return '';
+            const cleanUrl = String(url).replace(/=[ws]\d+$/i, '');
+            if (cleanUrl.includes('lh3.googleusercontent.com/d/')) {
+                return width === 0 ? `${cleanUrl}=s0` : `${cleanUrl}=w${width}`;
+            }
+            return url;
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 3000);
+        }
+
+        // =======================================================
+        // AUTENTICACIÓN
+        // =======================================================
+        function handleLogin(e) {
+            e.preventDefault();
+            const pin = (document.getElementById('pin-input').value || '').trim();
+            const errEl = document.getElementById('login-error');
+
+            if (pin === ADMIN_PIN) {
+                errEl.classList.add('hidden');
+                try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (ex) {}
+                enterDashboard();
+            } else {
+                errEl.classList.remove('hidden');
+                document.getElementById('pin-input').select();
+            }
+        }
+
+        function logout() {
+            try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (ex) {}
+            clearTimeout(previewTimer);
+            document.getElementById('admin-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('pin-input').value = '';
+        }
+
+        function enterDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('admin-app').classList.remove('hidden');
+            slides = loadLocalSlides();
+            renderSlidesList();
+            renderPreview();
+            loadSlidesFromCloud();
+        }
+
+        // =======================================================
+        // CARGA Y GUARDADO DE SLIDES (LOCAL + NUBE)
+        // =======================================================
+        function loadLocalSlides() {
+            try {
+                const raw = localStorage.getItem(CAROUSEL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return DEFAULT_CAROUSEL_SLIDES.map(s => ({ ...s }));
+        }
+
+        async function loadSlidesFromCloud() {
+            try {
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=getCarousel&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data?.slides) && data.slides.length > 0 && data.slides[0].src) {
+                        slides = data.slides;
+                        try { localStorage.setItem(CAROUSEL_STORAGE_KEY, JSON.stringify(slides)); } catch (e) {}
+                        renderSlidesList();
+                        renderPreview();
+                        showToast('Slides sincronizados desde la nube');
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            // Si no hay datos en Apps Script, intenta leer carousel.json desde GitHub
+            try {
+                const jsonRes = await fetch(`./carousel.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (jsonRes.ok) {
+                    const fileSlides = await jsonRes.json();
+                    if (Array.isArray(fileSlides) && fileSlides.length > 0 && fileSlides[0].src) {
+                        slides = fileSlides;
+                        renderSlidesList();
+                        renderPreview();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function persistSlides(showCloudFeedback = false) {
+            try {
+                localStorage.setItem(CAROUSEL_STORAGE_KEY, JSON.stringify(slides));
+            } catch (e) {}
+
+            renderSlidesList();
+            renderPreview();
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveCarousel', slides })
+                });
+                if (showCloudFeedback) {
+                    if (res.ok) {
+                        const data = await res.json().catch(() => ({}));
+                        if (data && data.ok) {
+                            showToast('¡Carrusel publicado en Google Sheets para todos los clientes!');
+                        } else {
+                            showToast('Guardado en este navegador. Configura Apps Script para publicar en la nube.');
+                        }
+                    } else {
+                        showToast('Guardado localmente. Revisa la conexión con Apps Script.');
+                    }
+                }
+            } catch (e) {
+                if (showCloudFeedback) {
+                    showToast('Guardado localmente. No se pudo contactar a Google Apps Script.');
+                }
+            }
+        }
+
+        function saveToCloudManual() {
+            persistSlides(true);
+        }
+
+        // =======================================================
+        // VISTA PREVIA EN VIVO (PC Y TELÉFONO)
+        // =======================================================
+        function setPreviewMode(mode) {
+            previewMode = mode;
+            const wrapper = document.getElementById('preview-wrapper');
+            const track = document.getElementById('preview-track');
+            const btnD = document.getElementById('preview-btn-desktop');
+            const btnM = document.getElementById('preview-btn-mobile');
+
+            const activeCls = ['bg-supplyBlue', 'text-white', 'shadow-sm'];
+            const inactiveCls = ['text-slate-600', 'hover:text-supplyBlue'];
+
+            if (mode === 'mobile') {
+                wrapper.classList.remove('w-full');
+                wrapper.classList.add('w-[360px]', 'max-w-full');
+                track.className = 'relative w-full h-[220px]';
+                btnM.classList.add(...activeCls);
+                btnM.classList.remove(...inactiveCls);
+                btnD.classList.remove(...activeCls);
+                btnD.classList.add(...inactiveCls);
+            } else {
+                wrapper.classList.add('w-full');
+                wrapper.classList.remove('w-[360px]', 'max-w-full');
+                track.className = 'relative w-full h-[220px] sm:h-[320px]';
+                btnD.classList.add(...activeCls);
+                btnD.classList.remove(...inactiveCls);
+                btnM.classList.remove(...activeCls);
+                btnM.classList.add(...inactiveCls);
+            }
+            renderPreview();
+        }
+
+        function renderPreview() {
+            const track = document.getElementById('preview-track');
+            const dots = document.getElementById('preview-dots');
+            if (!track || !dots) return;
+
+            if (slides.length === 0) {
+                track.innerHTML = `<div class="w-full h-full flex items-center justify-center text-white/70 text-sm font-semibold">Sin slides activos</div>`;
+                dots.innerHTML = '';
+                return;
+            }
+
+            track.innerHTML = slides.map((slide, idx) => {
+                const isVideo = slide.type === 'video';
+                const useMobile = previewMode === 'mobile' && slide.mobileSrc;
+                const mediaSrc = isVideo
+                    ? slide.src
+                    : getSizedImageUrl(buildDriveImageUrl(useMobile ? slide.mobileSrc : slide.src), 1400);
+                const posterSrc = slide.poster ? getSizedImageUrl(buildDriveImageUrl(slide.poster), 1000) : '';
+
+                const mediaHtml = isVideo
+                    ? `<video src="${escapeHtml(mediaSrc)}" ${posterSrc ? `poster="${escapeHtml(posterSrc)}"` : ''} muted playsinline class="w-full h-full object-cover" onended="nextPreviewSlide()"></video>`
+                    : `<img src="${escapeHtml(mediaSrc)}" alt="${escapeHtml(slide.alt || '')}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/1600x520/0a369d/fcc000?text=Error+al+cargar+imagen';">`;
+
+                return `
+                    <div class="preview-slide absolute inset-0 transition-opacity duration-500 ${idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}">
+                        ${mediaHtml}
+                    </div>
+                `;
+            }).join('');
+
+            dots.innerHTML = slides.map((_, idx) => `
+                <button onclick="goToPreviewSlide(${idx})" class="preview-dot h-2.5 rounded-full transition-all ${idx === 0 ? 'w-7 bg-supplyYellow' : 'w-2.5 bg-white/50 hover:bg-white'}"></button>
+            `).join('');
+
+            goToPreviewSlide(Math.min(previewIndex, slides.length - 1));
+        }
+
+        function goToPreviewSlide(index) {
+            if (slides.length === 0) return;
+            clearTimeout(previewTimer);
+            previewIndex = (index + slides.length) % slides.length;
+
+            document.querySelectorAll('.preview-slide').forEach((el, idx) => {
+                const video = el.querySelector('video');
+                if (idx === previewIndex) {
+                    el.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
+                    el.classList.add('opacity-100', 'z-10');
+                    if (video) {
+                        video.currentTime = 0;
+                        video.play().catch(() => {});
+                    }
+                } else {
+                    el.classList.remove('opacity-100', 'z-10');
+                    el.classList.add('opacity-0', 'z-0', 'pointer-events-none');
+                    if (video) {
+                        video.pause();
+                        video.currentTime = 0;
+                    }
+                }
+            });
+
+            document.querySelectorAll('.preview-dot').forEach((dot, idx) => {
+                if (idx === previewIndex) {
+                    dot.classList.remove('w-2.5', 'bg-white/50');
+                    dot.classList.add('w-7', 'bg-supplyYellow');
+                } else {
+                    dot.classList.remove('w-7', 'bg-supplyYellow');
+                    dot.classList.add('w-2.5', 'bg-white/50');
+                }
+            });
+
+            const active = slides[previewIndex];
+            if (active && active.type !== 'video') {
+                previewTimer = setTimeout(nextPreviewSlide, active.duration || 5000);
+            }
+        }
+
+        function nextPreviewSlide() { goToPreviewSlide(previewIndex + 1); }
+        function prevPreviewSlide() { goToPreviewSlide(previewIndex - 1); }
+
+        // =======================================================
+        // CRUD DE SLIDES
+        // =======================================================
+        function toggleFormFields() {
+            const type = document.getElementById('slide-type').value;
+            const isVideo = type === 'video';
+            document.getElementById('mobile-src-group').classList.toggle('hidden', isVideo);
+            document.getElementById('poster-group').classList.toggle('hidden', !isVideo);
+            document.getElementById('duration-group').classList.toggle('hidden', isVideo);
+        }
+
+        function resetForm() {
+            document.getElementById('edit-index').value = '-1';
+            document.getElementById('slide-type').value = 'image';
+            document.getElementById('slide-src').value = '';
+            document.getElementById('slide-mobile-src').value = '';
+            document.getElementById('slide-poster').value = '';
+            document.getElementById('slide-alt').value = '';
+            document.getElementById('slide-duration').value = '5';
+            document.getElementById('slide-category').value = '';
+
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-circle-plus text-supplyYellow"></i><span>Agregar Nuevo Slide</span>`;
+            document.getElementById('save-slide-btn').innerHTML = `<i class="fa-solid fa-plus"></i><span>Agregar al Carrusel</span>`;
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            toggleFormFields();
+        }
+
+        function saveSlide(e) {
+            e.preventDefault();
+            const editIdx = parseInt(document.getElementById('edit-index').value, 10);
+            const type = document.getElementById('slide-type').value;
+            const rawSrc = document.getElementById('slide-src').value.trim();
+            if (!rawSrc) return;
+
+            const src = type === 'image' ? buildDriveImageUrl(rawSrc) : rawSrc;
+            const mobileSrcRaw = document.getElementById('slide-mobile-src').value.trim();
+            const posterRaw = document.getElementById('slide-poster').value.trim();
+            const alt = document.getElementById('slide-alt').value.trim() || `Banner ${slides.length + 1}`;
+            const durationSec = Math.max(2, Math.min(30, parseInt(document.getElementById('slide-duration').value, 10) || 5));
+            const categoryAction = document.getElementById('slide-category').value;
+
+            const slideObj = { type, src, alt, duration: durationSec * 1000 };
+            if (type === 'image' && mobileSrcRaw) slideObj.mobileSrc = buildDriveImageUrl(mobileSrcRaw);
+            if (type === 'video' && posterRaw) slideObj.poster = buildDriveImageUrl(posterRaw);
+            if (categoryAction) slideObj.categoryAction = categoryAction;
+
+            if (editIdx >= 0 && editIdx < slides.length) {
+                slides[editIdx] = slideObj;
+                showToast('Slide actualizado correctamente');
+            } else {
+                slides.push(slideObj);
+                previewIndex = slides.length - 1;
+                showToast('Nuevo slide agregado al carrusel');
+            }
+
+            resetForm();
+            persistSlides(false);
+        }
+
+        function editSlide(idx) {
+            const s = slides[idx];
+            if (!s) return;
+
+            document.getElementById('edit-index').value = String(idx);
+            document.getElementById('slide-type').value = s.type || 'image';
+            document.getElementById('slide-src').value = s.src || '';
+            document.getElementById('slide-mobile-src').value = s.mobileSrc || '';
+            document.getElementById('slide-poster').value = s.poster || '';
+            document.getElementById('slide-alt').value = s.alt || '';
+            document.getElementById('slide-duration').value = String(Math.round((s.duration || 5000) / 1000));
+            document.getElementById('slide-category').value = s.categoryAction || '';
+
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-supplyYellow"></i><span>Editando Slide #${idx + 1}</span>`;
+            document.getElementById('save-slide-btn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>Guardar Cambios</span>`;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            toggleFormFields();
+
+            document.getElementById('slide-src').focus();
+            window.scrollTo({ top: 320, behavior: 'smooth' });
+        }
+
+        function deleteSlide(idx) {
+            if (slides.length <= 1) {
+                showToast('Debe quedar al menos 1 slide activo en el carrusel');
+                return;
+            }
+            slides.splice(idx, 1);
+            resetForm();
+            persistSlides(false);
+            showToast('Slide eliminado');
+        }
+
+        function moveSlide(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= slides.length) return;
+            const temp = slides[idx];
+            slides[idx] = slides[target];
+            slides[target] = temp;
+            persistSlides(false);
+        }
+
+        function renderSlidesList() {
+            const listEl = document.getElementById('slides-list');
+            const countEl = document.getElementById('slides-count');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = String(slides.length);
+
+            listEl.innerHTML = slides.map((slide, idx) => {
+                const isVideo = slide.type === 'video';
+                const thumbSrc = isVideo
+                    ? (slide.poster ? getSizedImageUrl(buildDriveImageUrl(slide.poster), 300) : '')
+                    : getSizedImageUrl(buildDriveImageUrl(slide.src), 300);
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3.5 hover:border-supplyBlue/50 transition">
+                        <div onclick="goToPreviewSlide(${idx})" title="Ver en vista previa" class="cursor-pointer w-full sm:w-36 h-20 rounded-xl bg-supplyBlue-dark overflow-hidden shrink-0 relative flex items-center justify-center">
+                            ${thumbSrc
+                                ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(slide.alt || '')}" referrerpolicy="no-referrer" class="w-full h-full object-cover">`
+                                : `<i class="fa-solid fa-film text-supplyYellow text-2xl"></i>`
+                            }
+                            <span class="absolute top-1.5 left-1.5 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">
+                                ${isVideo ? 'Video' : 'Imagen'}
+                            </span>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-extrabold text-supplyBlue bg-supplyBlue-soft px-2 py-0.5 rounded-md">#${idx + 1}</span>
+                                <h4 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(slide.alt || 'Sin título')}</h4>
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400 truncate mt-1" title="${escapeHtml(slide.src)}">${escapeHtml(slide.src)}</p>
+                            <div class="flex flex-wrap items-center gap-2.5 mt-1.5 text-[11px] text-slate-500">
+                                ${!isVideo ? `<span><i class="fa-regular fa-clock mr-1"></i>${Math.round((slide.duration || 5000) / 1000)}s</span>` : '<span><i class="fa-solid fa-play mr-1"></i>Avanza al terminar</span>'}
+                                ${slide.mobileSrc ? `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-mobile-screen mr-1"></i>Imagen móvil</span>` : ''}
+                                ${slide.categoryAction ? `<span class="text-supplyBlue font-semibold"><i class="fa-solid fa-link mr-1"></i>${escapeHtml(slide.categoryAction)}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                            <button type="button" onclick="moveSlide(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-35 text-slate-700 flex items-center justify-center transition">
+                                <i class="fa-solid fa-arrow-up text-xs"></i>
+                            </button>
+                            <button type="button" onclick="moveSlide(${idx}, 1)" ${idx === slides.length - 1 ? 'disabled' : ''} title="Bajar" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-35 text-slate-700 flex items-center justify-center transition">
+                                <i class="fa-solid fa-arrow-down text-xs"></i>
+                            </button>
+                            <button type="button" onclick="editSlide(${idx})" title="Editar" class="w-8 h-8 rounded-lg bg-supplyBlue-soft hover:bg-supplyBlue text-supplyBlue hover:text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button type="button" onclick="deleteSlide(${idx})" title="Eliminar" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =======================================================
+        // EXPORTAR / RESTAURAR / AYUDA APPS SCRIPT
+        // =======================================================
+        function downloadCarouselJson() {
+            const blob = new Blob([JSON.stringify(slides, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'carousel.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('carousel.json descargado. Súbelo a GitHub junto a index.html');
+        }
+
+        function copyCarouselCode() {
+            const code = `const DEFAULT_CAROUSEL_SLIDES = ${JSON.stringify(slides, null, 12)};`;
+            copyTextFallback(code);
+            showToast('¡Código JS copiado! Pégalo en index.html para publicar en GitHub');
+        }
+
+        function openScriptHelpModal() {
+            const modal = document.getElementById('script-help-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeScriptHelpModal() {
+            const modal = document.getElementById('script-help-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyAppsScriptSnippet() {
+            const text = document.getElementById('apps-script-snippet').textContent;
+            copyTextFallback(text);
+            showToast('Código para Google Apps Script copiado');
+        }
+
+        function updateResetBtnUI() {
+            const btn = document.getElementById('reset-default-btn');
+            if (!btn) return;
+            if (confirmResetPending) {
+                btn.textContent = '¿Confirmar restauración?';
+                btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+                btn.classList.remove('bg-white', 'text-slate-500');
+            } else {
+                btn.textContent = 'Restaurar por defecto';
+                btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+                btn.classList.add('bg-white', 'text-slate-500');
+            }
+        }
+
+        function resetToDefault() {
+            if (!confirmResetPending) {
+                confirmResetPending = true;
+                updateResetBtnUI();
+                setTimeout(() => {
+                    confirmResetPending = false;
+                    updateResetBtnUI();
+                }, 4000);
+                return;
+            }
+            confirmResetPending = false;
+            updateResetBtnUI();
+            slides = DEFAULT_CAROUSEL_SLIDES.map(s => ({ ...s }));
+            resetForm();
+            persistSlides(false);
+            showToast('Carrusel restaurado a los banners por defecto');
+        }
+
+        // =======================================================
+        // INICIALIZACIÓN
+        // =======================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            let logged = false;
+            try { logged = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) {}
+            if (logged) {
+                enterDashboard();
+            } else {
+                const pinInput = document.getElementById('pin-input');
+                if (pinInput) pinInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
