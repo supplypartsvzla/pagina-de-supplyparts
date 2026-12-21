@@ -523,16 +523,7 @@
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-300 gap-3">
                 <p>© 2026 SupplyParts Venezuela C.A. — Todos los derechos reservados.</p>
-                <div class="flex items-center gap-4">
-                    <p>RIF: J-40865897-6 | Venezuela.</p>
-                    <a 
-                        href="admin.html" 
-                        title="Ir al Panel de Administración"
-                        class="text-blue-300/60 hover:text-supplyYellow transition inline-flex items-center gap-1 text-[11px] font-semibold">
-                        <i class="fa-solid fa-lock"></i>
-                        <span>Admin</span>
-                    </a>
-                </div>
+                <p>RIF: J-40865897-6 | Venezuela.</p>
             </div>
         </div>
     </footer>
@@ -1728,7 +1719,10 @@
                    </div>`;
 
             const specsLines = product.specs
-                ? product.specs.split(/\n|•|;/).map(s => s.trim()).filter(Boolean)
+                ? product.specs
+                    .split(/\r?\n|•|;|\*|,(?!\d)/)
+                    .map(s => s.replace(/^[\s\-–—•*]+/, '').trim())
+                    .filter(Boolean)
                 : [];
 
             body.innerHTML = `
@@ -1839,9 +1833,9 @@
                                 </h4>
                                 <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600">
                                     ${specsLines.map(line => `
-                                        <li class="flex items-start gap-2">
-                                            <i class="fa-solid fa-check text-supplyYellow mt-1 shrink-0 text-[11px]"></i>
-                                            <span>${escapeHtml(line)}</span>
+                                        <li class="flex items-start gap-2.5">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-supplyBlue mt-2 shrink-0"></span>
+                                            <span class="leading-relaxed">${escapeHtml(line)}</span>
                                         </li>
                                     `).join('')}
                                 </ul>
