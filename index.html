@@ -1785,7 +1785,72 @@
         }
 
         function removeFromCart(code) {
-// ... existing code ... -->
+            cart = cart.filter(i => i.code !== code);
+            saveCartToStorage();
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            saveCartToStorage();
+            renderCart();
+            showToast('Lista de cotización vaciada');
+        }
+
+        function renderCart() {
+            const itemsEl = document.getElementById('cart-items');
+            const countEl = document.getElementById('cart-count');
+            const subHeader = document.getElementById('cart-header-subtitle');
+            const clearBtn = document.getElementById('clear-cart-btn');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            const casheaEl = document.getElementById('cart-cashea-info');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            const totalUSD = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+            if (countEl) countEl.textContent = String(totalQty);
+            if (subHeader) subHeader.textContent = `${totalQty} ${totalQty === 1 ? 'artículo seleccionado' : 'artículos seleccionados'}`;
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', cart.length === 0);
+                if (cart.length > 0) clearBtn.classList.add('inline-flex');
+            }
+            if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
+            if (subtotalEl) subtotalEl.textContent = formatPrice(totalUSD, cartCurrency);
+            if (totalEl) totalEl.textContent = formatPrice(totalUSD, cartCurrency);
+
+            if (casheaEl) {
+                if (totalUSD >= CASHEA_MIN_USD) {
+                    casheaEl.innerHTML = `<strong class="text-emerald-700">¡Aplica Cashea!</strong> Inicial 40%: <strong class="text-supplyBlue">${formatPrice(totalUSD * 0.4, cartCurrency)}</strong>`;
+                } else {
+                    const diff = Math.max(0, CASHEA_MIN_USD - totalUSD);
+                    casheaEl.innerHTML = `Te faltan <strong class="text-supplyBlue">${formatPrice(diff, cartCurrency)}</strong> para aplicar a Cashea (mín. $25).`;
+                }
+            }
+
+            if (!itemsEl) return;
+            if (cart.length === 0) {
+                itemsEl.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-cart-shopping text-4xl mb-3 opacity-40"></i>
+                        <p class="font-bold text-slate-600">Tu lista de cotización está vacía</p>
+                        <p class="text-xs mt-1">Agrega productos del catálogo para armar tu pedido.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            itemsEl.innerHTML = cart.map(item => {
+                const live = allProducts.find(p => p.code === item.code);
+                const maxStock = live ? live.stock : item.stock;
+                const img = item.image ? getSizedImageUrl(item.image, 200) : 'https://placehold.co/120x120/eef3ff/0a369d?text=SP';
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
+                        <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" class="w-16 h-16 sm:w-20 sm:h-20 object-contain bg-white rounded-xl border border-slate-200 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[10px] font-bold text-slate-400">Cód: ${escapeHtml(item.code)} · Stock: ${maxStock}</p>
+                            <h4 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2">${escapeHtml(item.name)}</h4>
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
                                 <span class="font-display font-extrabold text-sm text-supplyBlue">${formatPrice(item.price * item.qty, cartCurrency)}</span>
                                 <div class="flex items-center gap-1.5">
