@@ -1324,9 +1324,37 @@
                 .map((row, idx) => normalizeProductRow(row, idx))
                 .filter(p => p.stock > 0 && !isHiddenCategory(p.category));
 
+            syncCartWithLiveStock();
             buildDynamicCategories();
             applyFiltersAndRender();
             checkProductDeepLink();
+        }
+
+        function syncCartWithLiveStock() {
+            if (!Array.isArray(cart) || cart.length === 0 || allProducts.length === 0) return;
+            let changed = false;
+            cart = cart.reduce((acc, item) => {
+                const live = allProducts.find(p => String(p.id) === String(item.id));
+                if (!live || live.stock <= 0) {
+                    changed = true;
+                    return acc;
+                }
+                const clampedQty = Math.min(item.qty, live.stock);
+                if (clampedQty !== item.qty || item.price !== live.price || item.stock !== live.stock) {
+                    changed = true;
+                }
+                acc.push({
+                    ...item,
+                    price: live.price,
+                    stock: live.stock,
+                    qty: clampedQty
+                });
+                return acc;
+            }, []);
+            if (changed) {
+                saveCartToStorage();
+                renderCart();
+            }
         }
 
         async function loadProductsFromSheet(manual = false) {
@@ -1593,7 +1621,13 @@
 
                         <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
                             <div>
-                                <p class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-0.5 sm:mb-1 truncate">Cód: ${escapeHtml(product.code)}</p>
+                                <div class="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+                                    <p class="text-[10px] sm:text-[11px] font-semibold text-slate-400 truncate">Cód: ${escapeHtml(product.code)}</p>
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${product.stock <= 5 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                                        <span class="w-1.5 h-1.5 rounded-full ${product.stock <= 5 ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+                                        <span>${product.stock <= 5 ? `Quedan ${product.stock}` : `Stock: ${product.stock}`}</span>
+                                    </span>
+                                </div>
                                 <h3 class="font-display font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug group-hover:text-supplyBlue transition">
                                     ${escapeHtml(product.name)}
                                 </h3>
@@ -1732,13 +1766,13 @@
                             <span class="text-xs font-semibold text-slate-500">Cód: ${escapeHtml(product.code)}</span>
                         </div>
 
-                        <h2 class="font-display font-black text-xl sm:text-2xl text-slate-900 leading-tight">
-                            ${escapeHtml(product.name)}
-                        </h2>
-
-                        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
                             ${product.model ? `<span><strong>Mod:</strong> ${escapeHtml(product.model)}</span>` : ''}
                             <span><strong>Unidad:</strong> ${escapeHtml(product.unit)}</span>
+                            <span class="inline-flex items-center gap-1.5 font-extrabold px-2.5 py-0.5 rounded-full ${product.stock <= 5 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${product.stock <= 5 ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+                                <span>Stock disponible: ${product.stock} ${escapeHtml(product.unit)}</span>
+                            </span>
                             ${product.warranty ? `<span><strong>Garantía:</strong> <span class="text-emerald-600 font-bold">${escapeHtml(product.warranty)}</span></span>` : ''}
                         </div>
 
@@ -1945,16 +1979,28 @@
             const product = allProducts.find(p => String(p.id) === String(productId));
             if (!product) return;
 
+            const maxStock = Number(product.stock) || 0;
+            if (maxStock <= 0) {
+                showToast('Este producto no tiene stock disponible');
+                return;
+            }
+
             const existing = cart.find(item => String(item.id) === String(product.id));
             if (existing) {
+                if (existing.qty >= maxStock) {
+                    showToast(`Stock máximo alcanzado (${maxStock} ${maxStock === 1 ? 'disponible' : 'disponibles'})`);
+                    return;
+                }
                 existing.qty += 1;
                 existing.price = product.price;
+                existing.stock = maxStock;
             } else {
                 cart.push({
                     id: product.id,
                     code: product.code,
                     name: product.name,
                     price: product.price,
+                    stock: maxStock,
                     image: product.images[0] || '',
                     qty: 1
                 });
@@ -1968,7 +2014,20 @@
         function updateCartQty(productId, delta) {
             const idx = cart.findIndex(item => String(item.id) === String(productId));
             if (idx === -1) return;
+
+            const liveProduct = allProducts.find(p => String(p.id) === String(productId));
+            const maxStock = liveProduct ? Number(liveProduct.stock) : (Number(cart[idx].stock) || 999);
+            cart[idx].stock = maxStock;
+
+            if (delta > 0 && cart[idx].qty >= maxStock) {
+                showToast(`Stock máximo alcanzado (${maxStock} ${maxStock === 1 ? 'disponible' : 'disponibles'})`);
+                return;
+            }
+
             cart[idx].qty += delta;
+            if (cart[idx].qty > maxStock) {
+                cart[idx].qty = maxStock;
+            }
             if (cart[idx].qty <= 0) {
                 cart.splice(idx, 1);
             }
@@ -2051,6 +2110,9 @@
                     ? getSizedImageUrl(item.image, 220)
                     : `https://placehold.co/200x200/eef3ff/0a369d?text=${encodeURIComponent(item.code)}`;
                 const lineTotal = item.price * item.qty;
+                const liveProduct = allProducts.find(p => String(p.id) === String(item.id));
+                const maxStock = liveProduct ? Number(liveProduct.stock) : (Number(item.stock) || item.qty);
+                const atMaxStock = item.qty >= maxStock;
 
                 return `
                     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 hover:border-supplyBlue/40 transition">
@@ -2059,7 +2121,12 @@
                         </div>
 
                         <div class="flex-1 min-w-0">
-                            <p class="text-[10px] font-bold text-slate-400">Cód: ${escapeHtml(item.code)}</p>
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[10px] font-bold text-slate-400">Cód: ${escapeHtml(item.code)}</p>
+                                <span class="text-[10px] font-extrabold ${atMaxStock ? 'text-amber-600' : 'text-emerald-600'}">
+                                    ${atMaxStock ? `Máx. disponible (${maxStock})` : `Stock: ${maxStock}`}
+                                </span>
+                            </div>
                             <h5 class="font-display font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug">
                                 ${escapeHtml(item.name)}
                             </h5>
@@ -2073,7 +2140,7 @@
                                     <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
                                         <button type="button" onclick="updateCartQty('${jsId}', -1)" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-bold transition">−</button>
                                         <span class="w-8 text-center text-xs sm:text-sm font-extrabold text-slate-900">${item.qty}</span>
-                                        <button type="button" onclick="updateCartQty('${jsId}', 1)" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-bold transition">+</button>
+                                        <button type="button" onclick="updateCartQty('${jsId}', 1)" ${atMaxStock ? 'disabled title="Stock máximo alcanzado"' : ''} class="w-8 h-8 flex items-center justify-center font-bold transition ${atMaxStock ? 'text-slate-300 bg-slate-50 cursor-not-allowed' : 'text-slate-600 hover:bg-slate-100'}">+</button>
                                     </div>
                                     <button type="button" onclick="removeFromCart('${jsId}')" title="Eliminar artículo" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white flex items-center justify-center transition">
                                         <i class="fa-solid fa-trash-can text-xs"></i>
