@@ -629,6 +629,7 @@
         // =======================================================
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCVCU5HRXE8YMfuwOCJCE4ZpqVvhwH5kqeFBH0QhSgW69V5e3a9UKHuJi794VMePBq/exec";
         const WHATSAPP_NUMBER = "584142946200";
+        const IVA_MULTIPLIER = 1.16; // Cambia a 1 si los precios en tu Google Sheets ya incluyen IVA
         const CAROUSEL_STORAGE_KEY = 'supplyparts_carousel_slides_v1';
         const CART_STORAGE_KEY = 'supplyparts_cart_v1';
         const CASHEA_MIN_USD = 25;
@@ -689,6 +690,11 @@
                 .replace(/[\u0300-\u036f]/g, '')
                 .toLowerCase()
                 .trim();
+        }
+
+        // Normaliza claves de columnas ignorando espacios, guiones y símbolos (ej: "Precio 1", "precio_1", "precio1" -> "precio1")
+        function cleanKey(str) {
+            return normalizeText(str).replace(/[^a-z0-9]/g, '');
         }
 
         function parsePrice(val) {
@@ -915,9 +921,13 @@
         // CARGA DE PRODUCTOS DESDE GOOGLE SHEETS
         // =======================================================
         function normalizeProduct(row, idx) {
+            const rowKeys = Object.keys(row || {});
+
+            // Busca primero coincidencia exacta limpia (sin espacios/guiones bajos) y luego parcial
             const get = (...keys) => {
                 for (const k of keys) {
-                    const found = Object.keys(row || {}).find(rk => normalizeText(rk) === normalizeText(k));
+                    const target = cleanKey(k);
+                    const found = rowKeys.find(rk => cleanKey(rk) === target);
                     if (found && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== '') {
                         return row[found];
                     }
@@ -928,7 +938,17 @@
             const name = String(get('nombre', 'producto', 'descripcion', 'titulo', 'name', 'description') || '').trim();
             const code = String(get('codigo', 'code', 'sku', 'id', 'cod') || `SP-${idx + 1}`).trim();
             const category = String(get('categoria', 'category', 'linea', 'grupo') || 'VARIOS').trim().toUpperCase();
-            const price = parsePrice(get('precio', 'price', 'costo', 'valor', 'usd', 'precio usd', 'pvp'));
+
+            // Lectura robusta del precio: soporta precio_formateado, precio1, precio 1, precio, pvp, etc.
+            let rawPrice = get('precio_formateado', 'precioformateado', 'precio1', 'precio 1', 'precio', 'price', 'pvp', 'precio usd', 'usd', 'valor', 'costo');
+            if (rawPrice === '' || parsePrice(rawPrice) === 0) {
+                // Respaldo: buscar cualquier columna que contenga "precio" o "price"
+                const fallbackPriceKey = rowKeys.find(rk => /(precio|price|pvp)/.test(cleanKey(rk)) && parsePrice(row[rk]) > 0);
+                if (fallbackPriceKey) rawPrice = row[fallbackPriceKey];
+            }
+            const basePrice = parsePrice(rawPrice);
+            const price = parseFloat((basePrice * IVA_MULTIPLIER).toFixed(2));
+
             const stock = parseStock(get('stock', 'cantidad', 'existencia', 'disponible', 'inventario'));
             const model = String(get('modelo', 'model', 'marca', 'brand') || '').trim();
             const unit = String(get('unidad', 'unit', 'und') || 'UND').trim();
@@ -953,7 +973,7 @@
             };
 
             // 1. Buscar cualquier columna cuyo nombre sugiera imagen/foto/url/link/drive/galeria
-            Object.keys(row || {}).forEach(key => {
+            rowKeys.forEach(key => {
                 const nk = normalizeText(key);
                 if (/(imagen|image|foto|photo|img|url|link|drive|galeria|picture|portada)/.test(nk)) {
                     pushImg(row[key]);
