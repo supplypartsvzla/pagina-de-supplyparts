@@ -304,8 +304,8 @@
     </section>
 
     <!-- Main Product Catalog Section -->
-    <main id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b-2 border-supplyYellow mb-6">
+    <main id="catalogo" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b-2 border-supplyYellow mb-5 sm:mb-6">
             <div class="flex items-center gap-3">
                 <h2 id="catalog-section-title" class="font-display font-extrabold text-xl sm:text-2xl text-supplyBlue uppercase tracking-tight">
                     🔥 Productos Más Visitados
@@ -329,7 +329,7 @@
         </div>
 
         <!-- Products Grid -->
-        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
             <div class="col-span-full flex flex-col items-center justify-center py-16 text-supplyBlue">
                 <i class="fa-solid fa-circle-notch fa-spin text-4xl text-supplyYellow mb-3"></i>
                 <p class="font-display font-bold text-base">Cargando en tiempo real...</p>
@@ -1571,8 +1571,8 @@
                     : `https://placehold.co/500x500/eef3ff/0a369d?text=${encodeURIComponent(product.code)}`;
 
                 return `
-                    <article onclick="openProductModal('${jsId}')" class="card-hover bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col cursor-pointer group">
-                        <div class="relative aspect-square bg-white p-4 flex items-center justify-center border-b border-slate-100 overflow-hidden">
+                    <article onclick="openProductModal('${jsId}')" class="card-hover bg-white rounded-xl sm:rounded-2xl border border-slate-200 overflow-hidden flex flex-col cursor-pointer group">
+                        <div class="relative aspect-square bg-white p-2.5 sm:p-4 flex items-center justify-center border-b border-slate-100 overflow-hidden">
                             <img 
                                 src="${escapeHtml(mainImg)}" 
                                 alt="${escapeHtml(product.name)}"
@@ -1581,27 +1581,27 @@
                                 class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                                 onerror="this.onerror=null; this.src='https://placehold.co/500x500/eef3ff/0a369d?text=SupplyParts';"
                             >
-                            <span class="absolute top-2.5 left-2.5 bg-supplyBlue-soft text-supplyBlue text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg max-w-[70%] truncate">
+                            <span class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 bg-supplyBlue-soft text-supplyBlue text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg max-w-[78%] truncate">
                                 ${escapeHtml(product.category)}
                             </span>
                             ${product.images.length > 1 ? `
-                                <span class="absolute bottom-2.5 right-2.5 bg-slate-900/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
-                                    <i class="fa-regular fa-images mr-1"></i>${product.images.length}
+                                <span class="absolute bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 bg-slate-900/70 text-white text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-md">
+                                    <i class="fa-regular fa-images mr-0.5 sm:mr-1"></i>${product.images.length}
                                 </span>
                             ` : ''}
                         </div>
 
-                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
                             <div>
-                                <p class="text-[11px] font-semibold text-slate-400 mb-1">Cód: ${escapeHtml(product.code)}</p>
-                                <h3 class="font-display font-bold text-sm text-slate-900 line-clamp-2 leading-snug group-hover:text-supplyBlue transition">
+                                <p class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-0.5 sm:mb-1 truncate">Cód: ${escapeHtml(product.code)}</p>
+                                <h3 class="font-display font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug group-hover:text-supplyBlue transition">
                                     ${escapeHtml(product.name)}
                                 </h3>
                             </div>
 
-                            <div class="space-y-3 pt-2 border-t border-slate-100">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span data-card-price="${safeId}" class="font-display font-extrabold text-lg text-supplyBlue leading-none">
+                            <div class="space-y-2 sm:space-y-3 pt-2 border-t border-slate-100">
+                                <div class="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
+                                    <span data-card-price="${safeId}" class="font-display font-extrabold text-sm sm:text-lg text-supplyBlue leading-tight">
                                         ${formatPrice(product.price, curr)}
                                     </span>
                                     <button 
@@ -1609,25 +1609,26 @@
                                         data-card-curr-btn="${safeId}"
                                         onclick="toggleProductCurrency('${jsId}', event)"
                                         title="${curr === 'USD' ? 'Cambiar este producto a Bolívares' : 'Cambiar este producto a Dólares BCV'}"
-                                        class="inline-flex items-center gap-1.5 bg-supplyBlue-soft hover:bg-blue-100 text-supplyBlue border border-blue-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition shrink-0 active:scale-95">
+                                        class="inline-flex items-center gap-1 sm:gap-1.5 bg-supplyBlue-soft hover:bg-blue-100 text-supplyBlue border border-blue-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold transition shrink-0 active:scale-95">
                                         ${getFlagSvg(curr)}<span>${curr}</span>
                                     </button>
                                 </div>
 
-                                <div class="grid grid-cols-2 gap-2">
+                                <div class="flex items-center gap-1.5 sm:grid sm:grid-cols-2 sm:gap-2">
                                     <button 
                                         type="button"
                                         onclick="addToCart('${jsId}', event)"
-                                        class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 active:scale-95">
+                                        class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg sm:rounded-xl transition flex items-center justify-center gap-1 sm:gap-1.5 active:scale-95">
                                         <i class="fa-solid fa-cart-plus text-supplyYellow"></i>
                                         <span>Agregar</span>
                                     </button>
                                     <button 
                                         type="button"
                                         onclick="quoteSingleProduct('${jsId}', event)"
-                                        class="bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 active:scale-95">
-                                        <i class="fa-brands fa-whatsapp text-sm"></i>
-                                        <span>Cotizar</span>
+                                        title="Cotizar por WhatsApp"
+                                        class="w-9 sm:w-auto bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-xs py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg sm:rounded-xl transition flex items-center justify-center gap-1.5 shrink-0 active:scale-95">
+                                        <i class="fa-brands fa-whatsapp text-sm sm:text-sm"></i>
+                                        <span class="hidden sm:inline">Cotizar</span>
                                     </button>
                                 </div>
                             </div>
