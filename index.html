@@ -939,11 +939,7 @@
 
             // 2. Respaldo: intenta cargar desde Google Apps Script si fue configurado en la nube
             try {
-                const res = await fetch(`${APPS_SCRIPT_URL}?action=getCarousel&t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow',
-                    cache: 'no-store'
-                });
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=getCarousel&t=${Date.now()}`);
                 if (res.ok) {
                     const data = await res.json();
                     const remoteSlides = Array.isArray(data?.slides) ? data.slides : null;
@@ -1169,45 +1165,139 @@
         // =======================================================
         // CARGA DE PRODUCTOS DESDE GOOGLE SHEETS (SIN STOCK 0)
         // =======================================================
-        function normalizeProductRow(raw, idx) {
-            const getField = (...keys) => {
-                for (const key of keys) {
-                    if (raw[key] !== undefined && raw[key] !== null && String(raw[key]).trim() !== '') {
-                        return raw[key];
+        function parseFlexibleNumber(val) {
+            if (typeof val === 'number') return isNaN(val) ? NaN : val;
+            let str = String(val ?? '').replace(/[^0-9.,-]/g, '').trim();
+            if (!str) return NaN;
+            const lastDot = str.lastIndexOf('.');
+            const lastComma = str.lastIndexOf(',');
+            if (lastDot !== -1 && lastComma !== -1) {
+                if (lastComma > lastDot) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            } else if (lastComma !== -1) {
+                const decimals = str.length - lastComma - 1;
+                str = (decimals >= 1 && decimals <= 2) ? str.replace(',', '.') : str.replace(/,/g, '');
+            }
+            return parseFloat(str);
+        }
+
+        function convert2DArrayToObjects(rows) {
+            if (!Array.isArray(rows) || rows.length < 2 || !Array.isArray(rows[0])) return [];
+            const headers = rows[0].map((h, i) => String(h ?? '').trim() || `col_${i}`);
+            return rows.slice(1)
+                .filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''))
+                .map(r => {
+                    const obj = {};
+                    headers.forEach((h, i) => { obj[h] = r[i]; });
+                    return obj;
+                });
+        }
+
+        function extractProductRows(data) {
+            if (!data) return [];
+            if (Array.isArray(data)) {
+                return (data.length > 0 && Array.isArray(data[0])) ? convert2DArrayToObjects(data) : data;
+            }
+            if (typeof data === 'object') {
+                const knownKeys = ['products', 'productos', 'items', 'data', 'inventario', 'catalogo', 'rows', 'values', 'lista', 'articulos'];
+                for (const key of knownKeys) {
+                    if (Array.isArray(data[key])) {
+                        return (data[key].length > 0 && Array.isArray(data[key][0]))
+                            ? convert2DArrayToObjects(data[key])
+                            : data[key];
                     }
                 }
-                const lowerMap = {};
-                Object.keys(raw || {}).forEach(k => { lowerMap[normalizeText(k)] = raw[k]; });
-                for (const key of keys) {
-                    const val = lowerMap[normalizeText(key)];
-                    if (val !== undefined && val !== null && String(val).trim() !== '') return val;
+                for (const val of Object.values(data)) {
+                    if (Array.isArray(val) && val.length > 0) {
+                        return Array.isArray(val[0]) ? convert2DArrayToObjects(val) : val;
+                    }
                 }
-                return '';
+            }
+            return [];
+        }
+
+        function normalizeProductRow(raw, idx) {
+            const entries = Object.entries(raw || {}).map(([k, v]) => ({
+                key: k,
+                norm: normalizeText(k).replace(/[^a-z0-9]/g, ''),
+                val: v
+            }));
+
+            const getField = (exactKeys, partialKeys = []) => {
+                // 1. Coincidencia exacta (ignorando tildes, espacios y símbolos)
+                for (const key of exactKeys) {
+                    const target = normalizeText(key).replace(/[^a-z0-9]/g, '');
+                    const hit = entries.find(e => e.norm === target && e.val !== undefined && e.val !== null && String(e.val).trim() !== '');
+                    if (hit) return { found: true, value: hit.val };
+                }
+                // 2. Coincidencia parcial por palabra clave
+                for (const pKey of partialKeys) {
+                    const target = normalizeText(pKey).replace(/[^a-z0-9]/g, '');
+                    const hit = entries.find(e => e.norm.includes(target) && e.val !== undefined && e.val !== null && String(e.val).trim() !== '');
+                    if (hit) return { found: true, value: hit.val };
+                }
+                return { found: false, value: '' };
             };
 
-            const rawStock = getField('stock', 'existencia', 'cantidad', 'disponible', 'inventario');
-            const stock = parseFloat(String(rawStock).replace(/,/g, '.')) || 0;
+            const stockRes = getField(
+                ['stock', 'existencia', 'existencias', 'cantidad', 'cant', 'disponible', 'disponibilidad', 'inventario', 'saldo', 'unidades', 'qty', 'enstock'],
+                ['stock', 'exist', 'disponib', 'cant']
+            );
+            let stock = 1; // Si la hoja no trae columna de stock, no ocultar todo el catálogo
+            if (stockRes.found) {
+                const rawStock = stockRes.value;
+                if (typeof rawStock === 'boolean') {
+                    stock = rawStock ? 1 : 0;
+                } else {
+                    const sNorm = normalizeText(rawStock);
+                    if (['si', 'disponible', 'en stock', 'true', 'yes', 'activo'].includes(sNorm)) {
+                        stock = 1;
+                    } else if (['no', 'agotado', 'sin stock', 'false', 'inactivo'].includes(sNorm)) {
+                        stock = 0;
+                    } else {
+                        const parsedStock = parseFlexibleNumber(rawStock);
+                        stock = isNaN(parsedStock) ? 0 : parsedStock;
+                    }
+                }
+            }
 
-            const rawPrice = getField('precio', 'price', 'precio_usd', 'precio usd', 'monto', 'pvp');
-            const basePrice = parseFloat(String(rawPrice).replace(/[^0-9.,]/g, '').replace(/,/g, '.')) || 0;
+            const priceRes = getField(
+                ['precio', 'price', 'preciousd', 'preciobcv', 'precioventa', 'preciounitario', 'pvp', 'monto', 'valor', 'precioiva', 'preciobase'],
+                ['precio', 'price', 'pvp', 'monto']
+            );
+            const parsedPrice = parseFlexibleNumber(priceRes.value);
+            const basePrice = isNaN(parsedPrice) ? 0 : parsedPrice;
             const finalPrice = Number((basePrice * IVA_MULTIPLIER).toFixed(2));
 
-            const code = String(getField('codigo', 'code', 'sku', 'id') || `SP-${idx + 1}`).trim();
-            const name = String(getField('nombre', 'producto', 'descripcion', 'name', 'titulo') || 'Producto sin nombre').trim();
-            const category = String(getField('categoria', 'category', 'linea', 'grupo', 'departamento') || 'GENERAL').trim().toUpperCase();
-            const model = String(getField('modelo', 'model', 'referencia') || '').trim();
-            const unit = String(getField('unidad', 'unit', 'presentacion') || 'UND').trim().toUpperCase();
-            const warranty = String(getField('garantia', 'warranty') || '').trim();
-            const specs = String(getField('especificaciones', 'ficha', 'detalles', 'specs', 'caracteristicas', 'descripcion_larga') || '').trim();
-            const visits = parseInt(getField('visitas', 'views', 'popularidad', 'destacado'), 10) || 0;
+            const codeRes = getField(['codigo', 'cod', 'sku', 'id', 'codprod', 'codigoarticulo'], ['codigo', 'sku']);
+            const nameRes = getField(['nombre', 'producto', 'descripcion', 'articulo', 'name', 'titulo', 'item'], ['nombre', 'descrip', 'produc', 'articul']);
+            const catRes = getField(['categoria', 'category', 'linea', 'grupo', 'departamento', 'depto', 'rubro', 'familia'], ['categ', 'linea', 'grupo', 'depto']);
+            const modelRes = getField(['modelo', 'model', 'referencia', 'ref'], ['model', 'referen']);
+            const unitRes = getField(['unidad', 'unit', 'und', 'presentacion', 'medida'], ['unidad', 'presentac']);
+            const warrantyRes = getField(['garantia', 'warranty'], ['garant']);
+            const specsRes = getField(['especificaciones', 'ficha', 'detalles', 'specs', 'caracteristicas', 'descripcionlarga', 'observaciones'], ['especif', 'caracterist', 'ficha', 'detalle']);
+            const visitsRes = getField(['visitas', 'views', 'popularidad', 'destacado'], ['visit', 'popular']);
 
-            const rawImages = getField('imagenes', 'imagen', 'foto', 'fotos', 'image', 'url_imagen', 'img');
-            const images = parseProductImages(rawImages);
-            const extraImg2 = buildDriveImageUrl(getField('imagen2', 'foto2', 'image2'));
-            const extraImg3 = buildDriveImageUrl(getField('imagen3', 'foto3', 'image3'));
-            const extraImg4 = buildDriveImageUrl(getField('imagen4', 'foto4', 'image4'));
-            [extraImg2, extraImg3, extraImg4].forEach(u => {
-                if (u && !images.includes(u)) images.push(u);
+            const code = String(codeRes.value || `SP-${idx + 1}`).trim();
+            const name = String(nameRes.value || 'Producto sin nombre').trim();
+            const category = String(catRes.value || 'GENERAL').trim().toUpperCase();
+            const model = String(modelRes.value || '').trim();
+            const unit = String(unitRes.value || 'UND').trim().toUpperCase();
+            const warranty = String(warrantyRes.value || '').trim();
+            const specs = String(specsRes.value || '').trim();
+            const visits = parseInt(visitsRes.value, 10) || 0;
+
+            // Recolectar todas las columnas que contengan imágenes o fotos
+            const images = [];
+            entries.forEach(e => {
+                if (e.norm.includes('imag') || e.norm.includes('foto') || e.norm.includes('img') || e.norm === 'url' || e.norm === 'link') {
+                    parseProductImages(e.val).forEach(u => {
+                        if (u && !images.includes(u)) images.push(u);
+                    });
+                }
             });
 
             return {
@@ -1227,10 +1317,12 @@
         }
 
         function applyProductsData(rawList) {
-            if (!Array.isArray(rawList)) return;
-            allProducts = rawList
+            const rows = extractProductRows(rawList);
+            if (!Array.isArray(rows) || rows.length === 0) return;
+
+            allProducts = rows
                 .map((row, idx) => normalizeProductRow(row, idx))
-                .filter(p => p.stock > 0 && p.price > 0 && !isHiddenCategory(p.category));
+                .filter(p => p.stock > 0 && !isHiddenCategory(p.category));
 
             buildDynamicCategories();
             applyFiltersAndRender();
@@ -1254,16 +1346,12 @@
                 } catch (e) {}
             }
 
-            // 2. Consultar Google Sheets en tiempo real
+            // 2. Consultar Google Sheets en tiempo real (petición GET simple sin cabeceras que disparen CORS)
             try {
-                const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow',
-                    cache: 'no-store'
-                });
+                const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
-                const list = Array.isArray(data) ? data : (Array.isArray(data?.products) ? data.products : (Array.isArray(data?.data) ? data.data : []));
+                const list = extractProductRows(data);
 
                 if (list.length > 0) {
                     try { localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(list)); } catch (e) {}
