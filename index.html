@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+   
     <script>
         tailwind.config = {
             theme: {
@@ -78,7 +78,7 @@
                 </a>
                 <span class="text-white/20">|</span>
                 <span class="flex items-center gap-1.5 font-semibold text-supplyYellow">
-                    <i class="fa-solid fa-building-columns"></i> Tasa Oficial BCV: 
+                    <i class="fa-solid fa-building-columns"></i> Tasa Oficial BCV:
                     <span id="bcv-rate" class="text-white">Cargando...</span>
                     <button onclick="fetchOfficialBCV(true)" title="Sincronizar tasa oficial BCV" class="ml-1 text-white/80 hover:text-supplyYellow transition">
                         <i id="bcv-sync-icon" class="fa-solid fa-rotate text-[11px]"></i>
@@ -92,11 +92,11 @@
     <header class="sticky top-0 z-40 bg-supplyBlue shadow-lg shadow-supplyBlue/20 w-full">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5">
             <div class="flex items-center justify-between gap-2 sm:gap-4">
-                
+               
                 <!-- Left Group: Hamburger Categories Button + Brand Logo -->
                 <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
-                    <button 
-                        onclick="toggleCategoriesDrawer()" 
+                    <button
+                        onclick="toggleCategoriesDrawer()"
                         aria-label="Abrir menú de categorías"
                         title="Categorías de productos"
                         class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 shrink-0">
@@ -107,9 +107,9 @@
                     <!-- Brand Logo -->
                     <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 sm:gap-3 group min-w-0">
                         <div class="w-9 h-9 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 shadow-md overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            <img 
-                                src="Logo Supply.jpg" 
-                                alt="Logo SupplyParts Venezuela C.A." 
+                            <img
+                                src="Logo Supply.jpg"
+                                alt="Logo SupplyParts Venezuela C.A."
                                 class="w-full h-full object-contain rounded-full"
                                 onerror="this.onerror=null; this.src='https://placehold.co/120x120/0a369d/fcc000?text=SP';"
                             >
@@ -126,8 +126,8 @@
                 </div>
 
                 <!-- Sync Inventory Button -->
-                <button 
-                    onclick="loadProductsFromSheet(true)" 
+                <button
+                    onclick="loadProductsFromSheet(true)"
                     title="Sincronizar inventario en vivo desde Google Sheets"
                     class="hidden sm:flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3.5 py-2.5 rounded-xl text-xs font-bold transition shrink-0">
                     <i id="sync-catalog-icon" class="fa-solid fa-rotate"></i>
@@ -137,21 +137,21 @@
                 <!-- Search Bar (Desktop & Tablet) -->
                 <div class="hidden md:flex flex-1 max-w-2xl mx-4">
                     <div class="relative w-full flex items-center">
-                        <input 
-                            type="text" 
+                        <input
+                            type="text"
                             id="search-input"
                             autocomplete="off"
-                            placeholder="Buscar cámaras CCTV, transformador, cable UTP, UPS, herramientas..." 
+                            placeholder="Buscar cámaras CCTV, transformador, cable UTP, UPS, herramientas..."
                             class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-full pl-5 pr-36 py-3 border-2 border-transparent focus:border-supplyYellow focus:outline-none shadow-inner"
                         >
-                        <button 
+                        <button
                             id="clear-search-btn"
                             onclick="clearSearchInput()"
                             title="Limpiar búsqueda"
                             class="hidden absolute right-28 text-slate-400 hover:text-slate-700 w-7 h-7 rounded-full flex items-center justify-center transition">
                             <i class="fa-solid fa-xmark text-sm"></i>
                         </button>
-                        <button 
+                        <button
                             onclick="handleSearch()"
                             class="absolute right-1.5 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-bold text-sm px-5 py-2 rounded-full transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-magnifying-glass"></i>
@@ -162,15 +162,15 @@
 
                 <!-- Right Actions: WhatsApp & Cart -->
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button 
+                    <button
                         onclick="openWhatsAppGeneral()"
                         class="hidden sm:flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow transition">
                         <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>Asesor</span>
                     </button>
 
-                    <button 
-                        onclick="toggleCart()" 
+                    <button
+                        onclick="toggleCart()"
                         class="relative bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl flex items-center gap-1.5 sm:gap-2 shadow-md transition active:scale-95">
                         <i class="fa-solid fa-cart-shopping text-sm sm:text-lg"></i>
                         <span class="hidden lg:inline text-sm">Cotización</span>
@@ -184,21 +184,21 @@
             <!-- Mobile Search Bar -->
             <div class="mt-2.5 md:hidden">
                 <div class="relative w-full flex items-center">
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         id="search-input-mobile"
                         autocomplete="off"
-                        placeholder="Buscar CCTV, transformador, redes, UPS, alarmas..." 
+                        placeholder="Buscar CCTV, transformador, redes, UPS, alarmas..."
                         class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-full pl-4 pr-20 py-2.5 focus:outline-none focus:ring-2 focus:ring-supplyYellow"
                     >
-                    <button 
+                    <button
                         id="clear-search-btn-mobile"
                         onclick="clearSearchInput()"
                         title="Limpiar búsqueda"
                         class="hidden absolute right-11 text-slate-400 hover:text-slate-700 w-7 h-7 rounded-full flex items-center justify-center transition">
                         <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
-                    <button 
+                    <button
                         onclick="handleSearchMobile()"
                         class="absolute right-1.5 bg-supplyYellow text-supplyBlue w-8 h-8 rounded-full flex items-center justify-center font-bold">
                         <i class="fa-solid fa-magnifying-glass text-xs"></i>
@@ -286,14 +286,14 @@
         </div>
 
         <!-- Navigation Arrows -->
-        <button 
-            onclick="prevCarouselSlide()" 
+        <button
+            onclick="prevCarouselSlide()"
             aria-label="Slide anterior"
             class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/40 hover:bg-black/70 text-white border border-white/25 flex items-center justify-center transition backdrop-blur-xs">
             <i class="fa-solid fa-chevron-left text-sm sm:text-base"></i>
         </button>
-        <button 
-            onclick="nextCarouselSlide()" 
+        <button
+            onclick="nextCarouselSlide()"
             aria-label="Siguiente slide"
             class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/40 hover:bg-black/70 text-white border border-white/25 flex items-center justify-center transition backdrop-blur-xs">
             <i class="fa-solid fa-chevron-right text-sm sm:text-base"></i>
@@ -338,414 +338,4 @@
 
         <!-- Load More Pagination Button -->
         <div id="load-more-container" class="hidden text-center mt-8">
-            <button onclick="loadMoreProducts()" class="bg-white hover:bg-supplyBlue text-supplyBlue hover:text-white border-2 border-supplyBlue font-extrabold text-sm px-7 py-3 rounded-xl shadow-sm transition inline-flex items-center gap-2 active:scale-95">
-                <i class="fa-solid fa-plus"></i>
-                <span id="load-more-text">Cargar más productos</span>
-            </button>
-        </div>
-
-        <!-- Empty Search State -->
-        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 mt-4">
-            <div class="w-16 h-16 bg-supplyBlue-soft text-supplyBlue rounded-full flex items-center justify-center mx-auto text-2xl mb-4">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </div>
-            <h3 class="font-display font-bold text-xl text-slate-900">No encontramos ese producto</h3>
-            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1 mb-5">
-                ¿Buscas un código específico o material para instalación? Escríbenos por WhatsApp y te verificamos disponibilidad al momento.
-            </p>
-            <div class="flex justify-center gap-3">
-                <button onclick="resetFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm px-5 py-2.5 rounded-xl transition">
-                    Ver todo el catálogo
-                </button>
-                <button onclick="openWhatsAppGeneral()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition flex items-center gap-2">
-                    <i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp
-                </button>
-            </div>
-        </div>
-            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-supplyBlue transition">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="bg-supplyBlue text-white text-xs font-bold px-3 py-1 rounded-lg">Sede Principal</span>
-                    <span id="store-status-badge" class="text-xs font-bold text-slate-500 flex items-center gap-1">
-                        <span id="store-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        <span id="store-status-text">Verificando horario...</span>
-                    </span>
-                </div>
-                <h3 class="font-display font-extrabold text-lg text-slate-900">Maracay - Edo. Aragua</h3>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                    <i class="fa-solid fa-location-dot text-supplyBlue mr-1"></i> Av. Mariño Sur, al lado de DHL. Atención al público, mostrador técnico y despacho inmediato de proyectos.
-                </p>
-                <p class="text-xs text-slate-600 font-semibold mt-3">
-                    <i class="fa-regular fa-clock text-supplyBlue mr-1"></i> Lun - Vie: 8:00 AM a 4:30 PM
-                </p>
-            </div>
-            <button onclick="openWhatsAppB2B()" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold px-7 py-4 rounded-2xl shadow-lg transition transform hover:scale-105 flex items-center gap-2.5 shrink-0">
-                <i class="fa-solid fa-handshake text-supplyYellow text-lg"></i>
-                <span>Solicitar Lista Integrador</span>
-            </button>
-        </div>
-    </section>
-
-    <!-- Locations & Stores Section -->
-    <section id="sedes" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-supplyBlue bg-supplyBlue-soft px-3 py-1 rounded-full">Atención Directa</span>
-            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">
-                Nuestra Ubicación
-            </h2>
-            <p class="text-sm text-slate-500 mt-2">
-                Retira en nuestra tienda en Maracay o solicita envío asegurado a cualquier estado de Venezuela.
-            </p>
-        </div>
-
-        <div class="max-w-xl mx-auto">
-            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:border-supplyBlue transition">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="bg-supplyBlue text-white text-xs font-bold px-3 py-1 rounded-lg">Sede Principal</span>
-                    <span class="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Abierto Hoy
-                    </span>
-                </div>
-                <h3 class="font-display font-extrabold text-xl text-slate-900">Maracay - Edo. Aragua</h3>
-                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                    <i class="fa-solid fa-location-dot text-supplyBlue mr-1.5"></i> Av. Mariño Sur, al lado de DHL, Maracay, Estado Aragua.
-                </p>
-                <p class="text-xs text-slate-600 font-semibold mt-3">
-                    <i class="fa-regular fa-clock text-supplyBlue mr-1.5"></i> Lun - Vie: 8:00 AM a 4:30 PM
-                </p>
-                <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
-                    <span class="text-xs font-bold text-supplyBlue">Retiro en Tienda Gratis</span>
-                    <button onclick="openWhatsAppGeneral()" class="text-xs font-extrabold text-supplyBlue hover:underline">Contactar Sede →</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-supplyBlue-dark text-white pt-14 pb-8 border-t-4 border-supplyYellow">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/10">
-                <div class="space-y-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-full bg-white p-0.5 overflow-hidden shrink-0">
-                            <img 
-                                src="Logo Supply.jpg" 
-                                alt="SupplyParts Logo" 
-                                class="w-full h-full object-contain rounded-full"
-                                onerror="this.onerror=null; this.src='https://placehold.co/100x100/0a369d/fcc000?text=SP';"
-                            >
-                        </div>
-                        <div>
-                            <span class="font-display font-extrabold text-xl tracking-tight text-white block leading-none">
-                                Supply<span class="text-supplyYellow">parts</span>
-                            </span>
-                            <span class="text-[10px] tracking-wide text-blue-200 block mt-0.5">Venezuela C.A. RIF: J-40865897-6</span>
-                        </div>
-                    </div>
-                    <p class="text-xs text-blue-200 leading-relaxed">
-                        Distribuidores de seguridad electrónica, CCTV, redes, fibra óptica, electricidad, herramientas y sistemas de respaldo energético en Venezuela.
-                    </p>
-                </div>
-
-                <div>
-                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-supplyYellow mb-4">Categorías</h4>
-                    <ul class="space-y-2 text-xs text-blue-100">
-                        <li><button onclick="filterCategory('CCTV', true)" class="hover:text-supplyYellow transition">CCTV y Videovigilancia</button></li>
-                        <li><button onclick="filterCategory('REDES', true)" class="hover:text-supplyYellow transition">Redes y Fibra Óptica</button></li>
-                        <li><button onclick="filterCategory('CERCO ELECTRICO', true)" class="hover:text-supplyYellow transition">Cerco Eléctrico y Alarmas</button></li>
-                        <li><button onclick="filterCategory('HERRAMIENTAS', true)" class="hover:text-supplyYellow transition">Herramientas Profesionales</button></li>
-                        <li><button onclick="filterCategory('UPS - PROTECTORES', true)" class="hover:text-supplyYellow transition">UPS, Baterías y Protectores</button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-supplyYellow mb-4">Infraestructura</h4>
-                    <ul class="space-y-2 text-xs text-blue-100">
-                        <li><button onclick="filterCategory('RACKS', true)" class="hover:text-supplyYellow transition">Racks y Gabinetes</button></li>
-                        <li><button onclick="filterCategory('PORTON ELECTRICO', true)" class="hover:text-supplyYellow transition">Motores para Portón Eléctrico</button></li>
-                        <li><button onclick="filterCategory('SISTEMA DE INCENDIO', true)" class="hover:text-supplyYellow transition">Sistema de Incendio</button></li>
-                        <li><button onclick="filterCategory('ELECTRICIDAD', true)" class="hover:text-supplyYellow transition">Electricidad y Tornillería</button></li>
-                        <li><button onclick="filterCategory('COMPUTACION', true)" class="hover:text-supplyYellow transition">Computación y Accesorios</button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-supplyYellow mb-4">Métodos de Pago</h4>
-                    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-                        <div class="bg-white/10 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-check text-supplyYellow"></i> Cashea</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-check text-supplyYellow"></i> Zelle</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-check text-supplyYellow"></i> Pago Móvil</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-check text-supplyYellow"></i> Binance Pay</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-check text-supplyYellow"></i> Efectivo $</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-check text-supplyYellow"></i> Punto Venta</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-300 gap-3">
-                <p>© 2026 SupplyParts Venezuela C.A. — Todos los derechos reservados.</p>
-                <p>RIF: J-40865897-6 | Venezuela.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Floating WhatsApp Button -->
-    <button 
-        onclick="openWhatsAppGeneral()"
-        aria-label="Contactar por WhatsApp"
-        class="fixed bottom-5 right-5 z-30 bg-emerald-500 hover:bg-emerald-600 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl transition transform hover:scale-110">
-        <i class="fa-brands fa-whatsapp"></i>
-    </button>
-
-    <!-- Centered Large Quote / Cart Modal -->
-    <div id="cart-drawer" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 lg:p-8">
-        <div onclick="closeCart()" class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs transition-opacity"></div>
-        <div class="relative z-10 w-full max-w-4xl max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-            <!-- Modal Header -->
-            <div class="bg-supplyBlue text-white px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between gap-3 border-b-4 border-supplyYellow shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-supplyYellow text-lg shrink-0">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="font-display font-extrabold text-base sm:text-xl leading-tight truncate">
-                            Tu Lista de Cotización
-                        </h3>
-                        <p id="cart-header-subtitle" class="text-[11px] sm:text-xs text-blue-200">
-                            0 artículos seleccionados
-                        </p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                    <button 
-                        onclick="toggleCurrency()" 
-                        title="Cambiar moneda del total entre $ BCV y Bolívares"
-                        class="bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-                        <span class="w-2 h-2 rounded-full bg-supplyYellow"></span>
-                        <span id="currency-label">$ BCV</span>
-                    </button>
-                    <button 
-                        id="clear-cart-btn"
-                        onclick="clearCart()" 
-                        title="Vaciar lista de cotización"
-                        class="hidden bg-white/10 hover:bg-rose-500 text-white border border-white/20 px-3 py-2 rounded-xl text-xs font-bold items-center gap-1.5 transition active:scale-95">
-                        <i class="fa-solid fa-trash-can"></i>
-                        <span class="hidden sm:inline">Vaciar</span>
-                    </button>
-                    <button onclick="closeCart()" aria-label="Cerrar cotización" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
-                        <i class="fa-solid fa-xmark text-base"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Modal Body: Two Columns on Desktop, Stacked on Mobile -->
-            <div class="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-                <!-- Left Column: Items List -->
-                <div id="cart-items" class="lg:col-span-7 lg:overflow-y-auto p-4 sm:p-6 space-y-3.5 bg-white"></div>
-
-                <!-- Right Column: Summary & Checkout -->
-                <div class="lg:col-span-5 lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-200 p-5 sm:p-6 bg-slate-50 flex flex-col justify-between gap-5">
-                    <div class="space-y-4">
-                        <h4 class="font-display font-extrabold text-sm uppercase tracking-wider text-supplyBlue flex items-center gap-2">
-                            <i class="fa-solid fa-clipboard-check text-supplyYellow"></i>
-                            <span>Resumen del Pedido</span>
-                        </h4>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-                            <div>
-                                <label for="cart-payment-method" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Método de Pago</label>
-                                <select id="cart-payment-method" class="w-full bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-supplyBlue shadow-2xs">
-                                    <option value="Por definir">Por definir</option>
-                                    <option value="Pago Móvil (BCV)">Pago Móvil (BCV)</option>
-                                    <option value="Zelle">Zelle</option>
-                                    <option value="Cashea">Cashea</option>
-                                    <option value="Binance Pay">Binance Pay</option>
-                                    <option value="Efectivo $">Efectivo $</option>
-                                    <option value="Transferencia">Transferencia</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="cart-delivery-method" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Entrega / Envío</label>
-                                <select id="cart-delivery-method" class="w-full bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-supplyBlue shadow-2xs">
-                                    <option value="Por coordinar">Por coordinar</option>
-                                    <option value="Retiro en Tienda (Maracay)">Retiro en Tienda (Maracay)</option>
-                                    <option value="Envío Nacional (Zoom / Tealca / MRW)">Envío Nacional (Zoom / Tealca / MRW)</option>
-                                    <option value="Delivery Coordinado">Delivery Coordinado</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 text-sm shadow-2xs">
-                            <div class="flex justify-between text-slate-500">
-                                <span>Subtotal</span>
-                                <span id="cart-subtotal" class="font-bold text-slate-800">$ BCV 0.00</span>
-                            </div>
-                            <div class="flex justify-between text-slate-500">
-                                <span>Entrega / Envío</span>
-                                <span class="text-emerald-600 font-bold">Por coordinar</span>
-                            </div>
-                            <div class="flex justify-between items-baseline text-lg font-extrabold text-supplyBlue pt-3 border-t border-slate-100">
-                                <span>Total Estimado</span>
-                                <span id="cart-total" class="font-display text-xl sm:text-2xl">$ BCV 0.00</span>
-                            </div>
-                            <div id="cart-cashea-info" class="text-xs text-slate-600 bg-supplyBlue-soft/70 border border-blue-100 rounded-xl px-3 py-2 text-center">
-                                Cashea disponible en compras desde <strong class="text-supplyBlue">$ BCV 25.00</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2.5">
-                        <button 
-                            onclick="checkoutWhatsApp()"
-                            id="checkout-btn"
-                            class="w-full bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-sm sm:text-base py-3.5 sm:py-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95">
-                            <i class="fa-brands fa-whatsapp text-xl"></i>
-                            <span>Enviar Pedido por WhatsApp</span>
-                        </button>
-                        <button 
-                            onclick="closeCart()"
-                            class="w-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs sm:text-sm py-2.5 rounded-xl transition">
-                            Seguir viendo el catálogo
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Product Detail Modal -->
-    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-        <div onclick="closeProductModal()" class="absolute inset-0 bg-slate-900/65 backdrop-blur-xs"></div>
-        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 z-10">
-            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div id="product-modal-body" class="p-6 sm:p-8"></div>
-        </div>
-    </div>
-
-    <!-- Fullscreen HD Image Lightbox -->
-    <div id="image-lightbox" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xs">
-        <button onclick="closeImageLightbox()" aria-label="Cerrar imagen" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-        <div class="max-w-5xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
-            <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[82vh] max-w-full object-contain rounded-2xl bg-white p-2 shadow-2xl">
-            <span id="lightbox-caption" class="text-xs sm:text-sm text-slate-200 font-semibold text-center"></span>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-24 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
-        <div class="bg-supplyBlue text-white px-4 py-3 rounded-xl shadow-xl border-l-4 border-supplyYellow flex items-center gap-3 text-sm font-semibold">
-            <i class="fa-solid fa-circle-check text-supplyYellow"></i>
-            <span id="toast-msg">Producto agregado</span>
-        </div>
-    </div>
-
-    <!-- JavaScript Application Logic -->
-    <script>
-        // =======================================================
-        // ESTADO DE LA TIENDA SEGÚN HORARIO (VENEZUELA)
-        // =======================================================
-        function updateStoreStatus() {
-            const badge = document.getElementById('store-status-badge');
-            const dot = document.getElementById('store-status-dot');
-            const text = document.getElementById('store-status-text');
-            if (!badge || !dot || !text) return;
-
-            try {
-                // Obtener día y hora actual en Venezuela (America/Caracas)
-                const now = new Date();
-                const veTime = new Intl.DateTimeFormat('en-US', {
-                    timeZone: 'America/Caracas',
-                    weekday: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false
-                }).formatToParts(now);
-
-                const weekday = veTime.find(p => p.type === 'weekday')?.value || '';
-                const hour = parseInt(veTime.find(p => p.type === 'hour')?.value || '0', 10);
-                const minute = parseInt(veTime.find(p => p.type === 'minute')?.value || '0', 10);
-                const currentMinutes = (hour % 24) * 60 + minute;
-
-                const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(weekday);
-                const openMinutes = 8 * 60;        // 8:00 AM
-                const closeMinutes = 16 * 60 + 30; // 4:30 PM
-                const isOpen = isWeekday && currentMinutes >= openMinutes && currentMinutes < closeMinutes;
-
-                if (isOpen) {
-                    badge.className = 'text-xs font-bold text-emerald-600 flex items-center gap-1';
-                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-                    text.textContent = 'Abierto ahora';
-                } else {
-                    badge.className = 'text-xs font-bold text-rose-600 flex items-center gap-1';
-                    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-                    text.textContent = 'Cerrado ahora';
-                }
-            } catch (e) {
-                badge.className = 'text-xs font-bold text-slate-600 flex items-center gap-1';
-                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-                text.textContent = 'Lun - Vie: 8:00 AM - 4:30 PM';
-            }
-        }
-
-        // =======================================================
-        // EVENTOS Y ARRANQUE SEGURO
-        // =======================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            // Redirección directa si se entra con ?admin=1
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('admin') === '1') {
-                window.location.href = 'admin.html';
-                return;
-            }
-
-            // Buscadores en tiempo real y tecla Enter
-            const searchD = document.getElementById('search-input');
-            const searchM = document.getElementById('search-input-mobile');
-            if (searchD) {
-                searchD.addEventListener('input', handleSearch);
-                searchD.addEventListener('keydown', e => { if (e.key === 'Enter') handleSearch(); });
-            }
-            if (searchM) {
-                searchM.addEventListener('input', handleSearchMobile);
-                searchM.addEventListener('keydown', e => { if (e.key === 'Enter') handleSearchMobile(); });
-            }
-
-            // Cerrar modales con tecla Escape
-            document.addEventListener('keydown', e => {
-                if (e.key !== 'Escape') return;
-                const lb = document.getElementById('image-lightbox');
-                if (lb && !lb.classList.contains('hidden')) { closeImageLightbox(); return; }
-                const pm = document.getElementById('product-modal');
-                if (pm && !pm.classList.contains('hidden')) { closeProductModal(); return; }
-                const cd = document.getElementById('cart-drawer');
-                if (cd && !cd.classList.contains('hidden')) { closeCart(); return; }
-                closeCategoriesDrawer();
-            });
-
-            // Sincronización en vivo si se edita el carrusel en admin.html en otra pestaña
-            window.addEventListener('storage', e => {
-                if (e.key === CAROUSEL_STORAGE_KEY) {
-                    CAROUSEL_SLIDES = loadLocalCarouselSlides();
-                    initCarousel();
-                }
-            });
-
-            // Inicialización protegida para que ningún error bloquee la carga del catálogo
-            try { updateBCVRateUI(); } catch (e) {}
-            try { updateStoreStatus(); } catch (e) {}
-            try { initCarousel(); } catch (e) {}
-            try { renderCart(); } catch (e) {}
-
-            // Actualizar estado de la tienda cada minuto
-            setInterval(updateStoreStatus, 60000);
-
-            fetchOfficialBCV(false);
-            loadCarouselFromCloud();
-            loadProductsFromSheet(false);
-        });
-    </script>
-</body>
-</html>
+            <button onclick="loadMoreProducts()" class="bg-white hover:bg-supplyBlue text-supplyBlue hover:text-white border-2 border-supplyBlue font-extrabold text-sm px-7 py-3
