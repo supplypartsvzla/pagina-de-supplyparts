@@ -523,7 +523,16 @@
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-300 gap-3">
                 <p>© 2026 SupplyParts Venezuela C.A. — Todos los derechos reservados.</p>
-                <p>RIF: J-40865897-6 | Venezuela.</p>
+                <div class="flex items-center gap-4">
+                    <p>RIF: J-40865897-6 | Venezuela.</p>
+                    <a 
+                        href="admin.html" 
+                        title="Ir al Panel de Administración"
+                        class="text-blue-300/60 hover:text-supplyYellow transition inline-flex items-center gap-1 text-[11px] font-semibold">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Admin</span>
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
@@ -656,6 +665,7 @@
         const CASHEA_MIN_USD = 25; // Compra mínima en dólares para aplicar a Cashea
         const CATALOG_CACHE_KEY = 'supplyparts_catalog_cache_v2';
         const BCV_CACHE_KEY = 'supplyparts_bcv_rate_cache';
+        const CAROUSEL_STORAGE_KEY = 'supplyparts_carousel_slides_v1';
         const PAGE_SIZE = 24;
 
         // Categorías deshabilitadas (se ocultan tanto en el menú como sus productos en todo el catálogo)
@@ -664,8 +674,8 @@
             'REFRIGERACION'
         ];
 
-        // Slides del carrusel promocional: acepta type: 'image' o type: 'video' (mp4/webm)
-        const CAROUSEL_SLIDES = [
+        // Slides por defecto del carrusel promocional (acepta imágenes y videos cortos)
+        const DEFAULT_CAROUSEL_SLIDES = [
             {
                 type: 'image',
                 src: 'https://placehold.co/1600x520/0a369d/fcc000?text=Banner+1+-+Seguridad+Electronica+y+CCTV',
@@ -684,14 +694,9 @@
                 alt: 'Promoción Herramientas y Cercos Eléctricos',
                 duration: 5000
             }
-            // Ejemplo para agregar un video corto:
-            // {
-            //     type: 'video',
-            //     src: 'mi-video-promo.mp4',
-            //     poster: 'https://placehold.co/1600x520/0a369d/fcc000?text=Video+Promo',
-            //     alt: 'Video promocional SupplyParts'
-            // }
         ];
+
+        let CAROUSEL_SLIDES = loadLocalCarouselSlides();
 
         // =======================================================
         // ESTADO DE LA APLICACIÓN
@@ -715,30 +720,129 @@
         // =======================================================
         // CARRUSEL PROMOCIONAL (IMÁGENES Y VIDEOS CORTOS)
         // =======================================================
+        function loadLocalCarouselSlides() {
+            try {
+                const raw = localStorage.getItem(CAROUSEL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return DEFAULT_CAROUSEL_SLIDES.map(s => ({ ...s }));
+        }
+
+        async function loadCarouselFromCloud() {
+            // 1. Intenta cargar desde Google Apps Script (cambios publicados en la nube desde admin.html)
+            try {
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=getCarousel&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const remoteSlides = Array.isArray(data?.slides) ? data.slides : null;
+                    if (remoteSlides && remoteSlides.length > 0 && remoteSlides[0].src) {
+                        CAROUSEL_SLIDES = remoteSlides;
+                        try {
+                            localStorage.setItem(CAROUSEL_STORAGE_KEY, JSON.stringify(CAROUSEL_SLIDES));
+                        } catch (e) {}
+                        initCarousel();
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            // 2. Respaldo: intenta cargar desde carousel.json si se subió al repositorio de GitHub
+            try {
+                const jsonRes = await fetch(`./carousel.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (jsonRes.ok) {
+                    const fileSlides = await jsonRes.json();
+                    if (Array.isArray(fileSlides) && fileSlides.length > 0 && fileSlides[0].src) {
+                        CAROUSEL_SLIDES = fileSlides;
+                        initCarousel();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // Sincronización instantánea en el mismo navegador cuando se edita desde admin.html
+        window.addEventListener('storage', (e) => {
+            if (e.key === CAROUSEL_STORAGE_KEY && e.newValue) {
+                try {
+                    const updated = JSON.parse(e.newValue);
+                    if (Array.isArray(updated) && updated.length > 0) {
+                        CAROUSEL_SLIDES = updated;
+                        initCarousel();
+                        toggleCarouselVisibility();
+                    }
+                } catch (err) {}
+            }
+        });
+
+        function handleSlideClick(categoryAction) {
+            if (!categoryAction) return;
+            if (categoryAction === 'WHATSAPP') {
+                openWhatsAppGeneral();
+            } else {
+                filterCategory(categoryAction, true);
+            }
+        }
+
         function initCarousel() {
             const track = document.getElementById('carousel-track');
             const dots = document.getElementById('carousel-dots');
-            if (!track || !dots || CAROUSEL_SLIDES.length === 0) return;
+            if (!track || !dots) return;
+
+            if (CAROUSEL_SLIDES.length === 0) {
+                track.innerHTML = '';
+                dots.innerHTML = '';
+                return;
+            }
 
             track.innerHTML = CAROUSEL_SLIDES.map((slide, idx) => {
-                const mediaHtml = slide.type === 'video'
-                    ? `<video 
-                            src="${escapeHtml(slide.src)}" 
-                            ${slide.poster ? `poster="${escapeHtml(slide.poster)}"` : ''}
+                const desktopSrc = slide.type === 'video' ? slide.src : getSizedImageUrl(buildDriveImageUrl(slide.src), 1600);
+                const mobileSrc = slide.mobileSrc ? getSizedImageUrl(buildDriveImageUrl(slide.mobileSrc), 1000) : '';
+                const posterSrc = slide.poster ? getSizedImageUrl(buildDriveImageUrl(slide.poster), 1200) : '';
+                const clickAttr = slide.categoryAction ? `onclick="handleSlideClick('${escapeHtml(slide.categoryAction)}')"` : '';
+                const cursorCls = slide.categoryAction ? 'cursor-pointer' : '';
+
+                let mediaHtml = '';
+                if (slide.type === 'video') {
+                    mediaHtml = `<video 
+                            src="${escapeHtml(desktopSrc)}" 
+                            ${posterSrc ? `poster="${escapeHtml(posterSrc)}"` : ''}
                             muted 
                             playsinline 
                             preload="metadata"
                             class="w-full h-full object-cover"
                             onended="nextCarouselSlide()">
-                       </video>`
-                    : `<img 
-                            src="${escapeHtml(slide.src)}" 
+                       </video>`;
+                } else if (mobileSrc) {
+                    mediaHtml = `
+                        <img 
+                            src="${escapeHtml(desktopSrc)}" 
                             alt="${escapeHtml(slide.alt || 'Promoción SupplyParts')}" 
+                            referrerpolicy="no-referrer"
+                            class="hidden sm:block w-full h-full object-cover"
+                            onerror="this.onerror=null; this.src='https://placehold.co/1600x520/0a369d/fcc000?text=SupplyParts+Venezuela';">
+                        <img 
+                            src="${escapeHtml(mobileSrc)}" 
+                            alt="${escapeHtml(slide.alt || 'Promoción SupplyParts')}" 
+                            referrerpolicy="no-referrer"
+                            class="block sm:hidden w-full h-full object-cover"
+                            onerror="this.onerror=null; this.src='${escapeHtml(desktopSrc)}';">`;
+                } else {
+                    mediaHtml = `<img 
+                            src="${escapeHtml(desktopSrc)}" 
+                            alt="${escapeHtml(slide.alt || 'Promoción SupplyParts')}" 
+                            referrerpolicy="no-referrer"
                             class="w-full h-full object-cover"
                             onerror="this.onerror=null; this.src='https://placehold.co/1600x520/0a369d/fcc000?text=SupplyParts+Venezuela';">`;
+                }
 
                 return `
-                    <div data-slide-index="${idx}" class="carousel-slide absolute inset-0 transition-opacity duration-500 ${idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}">
+                    <div ${clickAttr} data-slide-index="${idx}" class="carousel-slide absolute inset-0 transition-opacity duration-500 ${cursorCls} ${idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}">
                         ${mediaHtml}
                     </div>
                 `;
@@ -752,18 +856,21 @@
                 </button>
             `).join('');
 
-            // Soporte táctil (swipe) para dispositivos móviles
-            let touchStartX = 0;
-            track.addEventListener('touchstart', e => {
-                touchStartX = e.changedTouches[0].screenX;
-            }, { passive: true });
-            track.addEventListener('touchend', e => {
-                const diff = e.changedTouches[0].screenX - touchStartX;
-                if (Math.abs(diff) > 40) {
-                    if (diff < 0) nextCarouselSlide();
-                    else prevCarouselSlide();
-                }
-            }, { passive: true });
+            // Soporte táctil (swipe) para dispositivos móviles (se vincula una sola vez)
+            if (!track.dataset.swipeBound) {
+                track.dataset.swipeBound = '1';
+                let touchStartX = 0;
+                track.addEventListener('touchstart', e => {
+                    touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                track.addEventListener('touchend', e => {
+                    const diff = e.changedTouches[0].screenX - touchStartX;
+                    if (Math.abs(diff) > 40) {
+                        if (diff < 0) nextCarouselSlide();
+                        else prevCarouselSlide();
+                    }
+                }, { passive: true });
+            }
 
             goToCarouselSlide(0);
         }
@@ -2332,10 +2439,19 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('admin') === '1') {
+                    window.location.href = 'admin.html';
+                    return;
+                }
+            } catch (e) {}
+
             try { initCarousel(); } catch (e) { console.error(e); }
             try { renderCart(); } catch (e) { console.error(e); }
             fetchOfficialBCV(false);
             loadProductsFromSheet(false);
+            loadCarouselFromCloud();
             trackVisit();
         });
 
