@@ -160,13 +160,18 @@
                     </div>
                 </div>
 
-                <!-- Right Actions: WhatsApp & Cart -->
+                <!-- Right Actions: Favorites & Cart -->
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <button 
-                        onclick="openWhatsAppGeneral()"
-                        class="hidden sm:flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow transition">
-                        <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span>Asesor</span>
+                        onclick="toggleFavoritesModal()" 
+                        aria-label="Ver productos favoritos"
+                        title="Ver mis productos favoritos"
+                        class="relative bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl flex items-center gap-1.5 sm:gap-2 shadow-md transition active:scale-95">
+                        <i class="fa-solid fa-heart text-supplyBlue text-sm sm:text-base"></i>
+                        <span class="hidden lg:inline text-xs sm:text-sm">Favoritos</span>
+                        <span id="favorites-count" class="bg-supplyBlue text-white text-[11px] font-extrabold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center">
+                            0
+                        </span>
                     </button>
 
                     <button 
@@ -394,7 +399,10 @@
                 </p>
                 <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
                     <span class="text-xs font-bold text-supplyBlue">Retiro en Tienda Gratis</span>
-                    <button onclick="openWhatsAppGeneral()" class="text-xs font-extrabold text-supplyBlue hover:underline">Contactar Sede →</button>
+                    <a href="https://maps.app.goo.gl/y1vQCzGuAkYC2nNK7" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-supplyBlue hover:underline inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span>Ubícanos en Google Maps →</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -592,14 +600,67 @@
         </div>
     </div>
 
+    <!-- Favorites Modal -->
+    <div id="favorites-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+        <div onclick="closeFavoritesModal()" class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs transition-opacity"></div>
+        <div class="relative z-10 w-full max-w-2xl max-h-[88vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <div class="bg-supplyBlue text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b-4 border-supplyYellow shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-rose-400 text-lg shrink-0">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-display font-extrabold text-base sm:text-lg leading-tight truncate">
+                            Mis Productos Favoritos
+                        </h3>
+                        <p id="favorites-header-subtitle" class="text-[11px] sm:text-xs text-blue-200">
+                            0 productos guardados
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button 
+                        id="clear-favorites-btn"
+                        onclick="clearFavorites()" 
+                        title="Vaciar favoritos"
+                        class="hidden bg-white/10 hover:bg-rose-500 text-white border border-white/20 px-3 py-2 rounded-xl text-xs font-bold items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="hidden sm:inline">Vaciar</span>
+                    </button>
+                    <button onclick="closeFavoritesModal()" aria-label="Cerrar favoritos" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="favorites-items" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50"></div>
+        </div>
+    </div>
+
     <!-- Product Detail Modal -->
-    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
         <div onclick="closeProductModal()" class="absolute inset-0 bg-slate-900/65 backdrop-blur-xs"></div>
-        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 z-10">
-            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
-                <i class="fa-solid fa-xmark"></i>
+        <div class="relative bg-white rounded-2xl max-w-md sm:max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200 z-10">
+            <button onclick="closeProductModal()" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
             </button>
-            <div id="product-modal-body" class="p-6 sm:p-8"></div>
+            <div id="product-modal-body" class="p-4 sm:p-5"></div>
+        </div>
+    </div>
+
+    <!-- Quantity Selector Modal -->
+    <div id="qty-selector-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-3 sm:p-4">
+        <div onclick="closeQtyModal()" class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs"></div>
+        <div class="relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-supplyBlue text-white px-4 py-3 flex items-center justify-between border-b-2 border-supplyYellow">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-cart-plus text-supplyYellow text-sm"></i>
+                    <h3 class="font-display font-extrabold text-sm sm:text-base">Seleccionar Cantidad</h3>
+                </div>
+                <button onclick="closeQtyModal()" aria-label="Cerrar selector de cantidad" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <div id="qty-selector-body" class="p-4 sm:p-5"></div>
         </div>
     </div>
 
@@ -632,6 +693,7 @@
         const IVA_MULTIPLIER = 1.16; // Cambia a 1 si los precios en tu Google Sheets ya incluyen IVA
         const CAROUSEL_STORAGE_KEY = 'supplyparts_carousel_slides_v1';
         const CART_STORAGE_KEY = 'supplyparts_cart_v1';
+        const FAVORITES_STORAGE_KEY = 'supplyparts_favorites_v1';
         const CASHEA_MIN_USD = 25;
 
         const DEFAULT_CAROUSEL_SLIDES = [
@@ -660,6 +722,9 @@
         let allProducts = [];
         let filteredProducts = [];
         let cart = loadCartFromStorage();
+        let favorites = loadFavoritesFromStorage();
+        let pendingProductCodeFromUrl = null;
+        let qtyModalState = null;
         let bcvRate = 0;
         let currentCategory = 'todos';
         let currentSearchQuery = '';
@@ -1027,6 +1092,17 @@
                 populateCategories();
                 applyFilters();
                 renderCart();
+                updateFavoritesBadge();
+
+                // Si entraron desde un enlace compartido (?producto=CODIGO), abrir su ficha automáticamente
+                if (pendingProductCodeFromUrl) {
+                    const sharedProd = allProducts.find(p => normalizeText(p.code) === normalizeText(pendingProductCodeFromUrl));
+                    if (sharedProd) {
+                        openProductModal(sharedProd.code);
+                    }
+                    pendingProductCodeFromUrl = null;
+                }
+
                 if (manual) showToast(`Inventario actualizado (${allProducts.length} productos disponibles)`);
             } catch (e) {
                 console.error('Error cargando productos:', e);
@@ -1520,6 +1596,7 @@
             grid.innerHTML = toShow.map(product => {
                 const currency = productCurrencies[product.code] || 'USD';
                 const imgSrc = product.images[0] ? getSizedImageUrl(product.images[0], 500) : 'https://placehold.co/400x400/eef3ff/0a369d?text=SupplyParts';
+                const favActive = isFavorite(product.code);
                 const stockBadge = product.stock <= 5
                     ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">Quedan ${product.stock}</span>`
                     : `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">Stock: ${product.stock}</span>`;
@@ -1527,9 +1604,12 @@
                 return `
                     <article onclick="openProductModal('${escapeHtml(product.code)}')" class="card-hover cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
                         <div>
-                            <div class="relative aspect-square bg-slate-50 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
-                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name)}" referrerpolicy="no-referrer" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/400x400/eef3ff/0a369d?text=Sin+Foto';">
-                                <span class="absolute top-2 left-2 bg-supplyBlue/90 text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide max-w-[85%] truncate">${escapeHtml(product.category)}</span>
+                            <div class="relative h-32 sm:h-40 bg-slate-50 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
+                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name)}" referrerpolicy="no-referrer" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/400x400/eef3ff/0a369d?text=Sin+Foto';">
+                                <span class="absolute top-2 left-2 bg-supplyBlue/90 text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide max-w-[70%] truncate">${escapeHtml(product.category)}</span>
+                                <button onclick="toggleFavorite('${escapeHtml(product.code)}', event)" aria-label="${favActive ? 'Quitar de favoritos' : 'Agregar a favoritos'}" title="${favActive ? 'Quitar de favoritos' : 'Guardar en favoritos'}" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-sm border border-slate-200 flex items-center justify-center transition active:scale-90">
+                                    <i class="${favActive ? 'fa-solid text-rose-500' : 'fa-regular text-slate-400 hover:text-rose-500'} fa-heart text-sm"></i>
+                                </button>
                             </div>
                             <div class="p-2.5 sm:p-4">
                                 <div class="flex items-center justify-between gap-1 mb-1">
@@ -1548,7 +1628,7 @@
                                 </button>
                             </div>
                             <div class="flex items-center gap-1.5 sm:gap-2">
-                                <button onclick="event.stopPropagation(); addToCart('${escapeHtml(product.code)}')" class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-[11px] sm:text-xs py-2 sm:py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <button onclick="event.stopPropagation(); openQtyModal('${escapeHtml(product.code)}')" class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-[11px] sm:text-xs py-2 sm:py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-cart-plus"></i>
                                     <span>Agregar</span>
                                 </button>
@@ -1597,54 +1677,65 @@
             if (!modal || !body) return;
 
             const currency = productCurrencies[product.code] || 'USD';
+            const favActive = isFavorite(product.code);
             const mainImg = product.images[0] ? getSizedImageUrl(product.images[0], 900) : 'https://placehold.co/600x600/eef3ff/0a369d?text=SupplyParts';
             const casheaMsg = product.price >= CASHEA_MIN_USD
                 ? `Cashea disponible: inicial 40% (${formatPrice(product.price * 0.4, currency)})`
                 : `Cashea disponible en compras a partir de ${formatPrice(CASHEA_MIN_USD, currency)}`;
 
             body.innerHTML = `
-                <div class="space-y-5">
-                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center">
-                        <img id="modal-main-img" src="${escapeHtml(mainImg)}" alt="${escapeHtml(product.name)}" referrerpolicy="no-referrer" class="max-h-72 object-contain rounded-xl cursor-zoom-in" onclick="openImageLightbox('${escapeHtml(product.images[0] ? getSizedImageUrl(product.images[0], 0) : mainImg)}', '${escapeHtml(product.name)}')">
-                        <button onclick="openImageLightbox('${escapeHtml(product.images[0] ? getSizedImageUrl(product.images[0], 0) : mainImg)}', '${escapeHtml(product.name)}')" class="mt-3 text-xs font-bold text-supplyBlue bg-white border border-slate-200 px-3 py-1.5 rounded-full hover:bg-supplyBlue-soft transition">
-                            <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Ampliar foto HD
-                        </button>
+                <div class="space-y-3.5">
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3 flex flex-col items-center">
+                        <img id="modal-main-img" src="${escapeHtml(mainImg)}" alt="${escapeHtml(product.name)}" referrerpolicy="no-referrer" class="max-h-40 sm:max-h-44 object-contain rounded-xl cursor-zoom-in" onclick="openImageLightbox('${escapeHtml(product.images[0] ? getSizedImageUrl(product.images[0], 0) : mainImg)}', '${escapeHtml(product.name)}')">
+                        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="openImageLightbox('${escapeHtml(product.images[0] ? getSizedImageUrl(product.images[0], 0) : mainImg)}', '${escapeHtml(product.name)}')" class="text-[11px] font-bold text-supplyBlue bg-white border border-slate-200 px-3 py-1 rounded-full hover:bg-supplyBlue-soft transition">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Ampliar HD
+                            </button>
+                            <button onclick="toggleFavorite('${escapeHtml(product.code)}', event)" class="text-[11px] font-bold px-3 py-1 rounded-full border transition inline-flex items-center gap-1.5 ${favActive ? 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100' : 'bg-white text-slate-600 border-slate-200 hover:text-rose-600 hover:border-rose-200'}">
+                                <i class="${favActive ? 'fa-solid text-rose-500' : 'fa-regular'} fa-heart"></i>
+                                <span>${favActive ? 'En Favoritos' : 'Favorito'}</span>
+                            </button>
+                            <button onclick="shareProduct('${escapeHtml(product.code)}', event)" class="text-[11px] font-bold text-slate-600 hover:text-supplyBlue bg-white border border-slate-200 hover:border-supplyBlue px-3 py-1 rounded-full transition inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-share-nodes"></i>
+                                <span>Compartir</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div>
-                        <div class="flex flex-wrap items-center gap-2 mb-2">
-                            <span class="bg-supplyBlue-soft text-supplyBlue text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase">${escapeHtml(product.category)}</span>
-                            <span class="text-xs text-slate-400 font-semibold">Cód: ${escapeHtml(product.code)}</span>
-                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">Stock: ${product.stock}</span>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                            <span class="bg-supplyBlue-soft text-supplyBlue text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">${escapeHtml(product.category)}</span>
+                            <span class="text-[11px] text-slate-400 font-semibold">Cód: ${escapeHtml(product.code)}</span>
+                            <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Stock: ${product.stock}</span>
                         </div>
-                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">${escapeHtml(product.name)}</h3>
-                        <p class="text-xs text-slate-500 mt-1">
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-snug">${escapeHtml(product.name)}</h3>
+                        <p class="text-[11px] text-slate-500 mt-1">
                             ${product.model ? `Mod: <strong>${escapeHtml(product.model)}</strong> · ` : ''}Unidad: <strong>${escapeHtml(product.unit)}</strong>${product.warranty ? ` · Garantía: <strong class="text-emerald-700">${escapeHtml(product.warranty)}</strong>` : ''}
                         </p>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
-                                <button onclick="setModalProductCurrency('${escapeHtml(product.code)}', 'USD')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${currency === 'USD' ? 'bg-supplyBlue text-white' : 'text-slate-600 hover:text-supplyBlue'}">USD ($)</button>
-                                <button onclick="setModalProductCurrency('${escapeHtml(product.code)}', 'VES')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${currency === 'VES' ? 'bg-supplyBlue text-white' : 'text-slate-600 hover:text-supplyBlue'}">Bs. (BCV)</button>
+                                <button onclick="setModalProductCurrency('${escapeHtml(product.code)}', 'USD')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${currency === 'USD' ? 'bg-supplyBlue text-white' : 'text-slate-600 hover:text-supplyBlue'}">USD ($)</button>
+                                <button onclick="setModalProductCurrency('${escapeHtml(product.code)}', 'VES')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${currency === 'VES' ? 'bg-supplyBlue text-white' : 'text-slate-600 hover:text-supplyBlue'}">Bs. (BCV)</button>
                             </div>
-                            <span class="font-display font-extrabold text-2xl sm:text-3xl text-supplyBlue">${formatPrice(product.price, currency)}</span>
+                            <span class="font-display font-extrabold text-xl sm:text-2xl text-supplyBlue">${formatPrice(product.price, currency)}</span>
                         </div>
-                        <p class="text-xs text-slate-600 bg-supplyBlue-soft/70 border border-blue-100 rounded-xl px-3 py-2 font-medium">${casheaMsg}</p>
+                        <p class="text-[11px] text-slate-600 bg-supplyBlue-soft/70 border border-blue-100 rounded-xl px-3 py-1.5 font-medium">${casheaMsg}</p>
                     </div>
 
-                    <div class="flex items-center gap-2.5">
-                        <button onclick="openWhatsAppProduct('${escapeHtml(product.code)}')" class="flex-1 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2">
-                            <i class="fa-brands fa-whatsapp text-lg"></i> Cotizar
+                    <div class="flex items-center gap-2">
+                        <button onclick="openWhatsAppProduct('${escapeHtml(product.code)}')" class="flex-1 bg-supplyYellow hover:bg-supplyYellow-hover text-supplyBlue font-extrabold text-xs sm:text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Cotizar
                         </button>
-                        <button onclick="addToCart('${escapeHtml(product.code)}')" class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2">
+                        <button onclick="openQtyModal('${escapeHtml(product.code)}')" class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-cart-plus"></i> Agregar
                         </button>
                     </div>
 
-                    <div class="pt-4 border-t border-slate-200">
-                        <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-supplyBlue mb-3">Especificaciones Técnicas</h4>
+                    <div class="pt-3 border-t border-slate-200">
+                        <h4 class="font-display font-extrabold text-[11px] uppercase tracking-wider text-supplyBlue mb-2">Especificaciones Técnicas</h4>
                         ${formatSpecsToBullets(product.specs)}
                     </div>
                 </div>
@@ -1679,6 +1770,189 @@
                 lb.classList.add('hidden');
                 lb.classList.remove('flex');
             }
+        }
+
+        // =======================================================
+        // FAVORITOS Y COMPARTIR PRODUCTO
+        // =======================================================
+        function loadFavoritesFromStorage() {
+            try {
+                const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function saveFavoritesToStorage() {
+            try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites)); } catch (e) {}
+        }
+
+        function isFavorite(code) {
+            return favorites.includes(String(code));
+        }
+
+        function updateFavoritesBadge() {
+            const validCount = allProducts.length > 0
+                ? favorites.filter(code => allProducts.some(p => p.code === code)).length
+                : favorites.length;
+            const badge = document.getElementById('favorites-count');
+            const sub = document.getElementById('favorites-header-subtitle');
+            const clearBtn = document.getElementById('clear-favorites-btn');
+            if (badge) badge.textContent = String(validCount);
+            if (sub) sub.textContent = `${validCount} ${validCount === 1 ? 'producto guardado' : 'productos guardados'}`;
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', validCount === 0);
+                if (validCount > 0) clearBtn.classList.add('inline-flex');
+            }
+        }
+
+        function toggleFavorite(code, event) {
+            if (event) event.stopPropagation();
+            const strCode = String(code);
+            const product = allProducts.find(p => p.code === strCode);
+            const idx = favorites.indexOf(strCode);
+
+            if (idx !== -1) {
+                favorites.splice(idx, 1);
+                showToast('Producto eliminado de favoritos');
+            } else {
+                favorites.unshift(strCode);
+                showToast(product ? `"${product.name}" guardado en favoritos` : 'Guardado en favoritos');
+            }
+
+            saveFavoritesToStorage();
+            updateFavoritesBadge();
+            renderProducts();
+
+            const favModal = document.getElementById('favorites-modal');
+            if (favModal && !favModal.classList.contains('hidden')) {
+                renderFavoritesModal();
+            }
+
+            const prodModal = document.getElementById('product-modal');
+            if (prodModal && !prodModal.classList.contains('hidden') && product) {
+                openProductModal(product.code);
+            }
+        }
+
+        function toggleFavoritesModal() {
+            const modal = document.getElementById('favorites-modal');
+            if (!modal) return;
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                renderFavoritesModal();
+            } else {
+                closeFavoritesModal();
+            }
+        }
+
+        function closeFavoritesModal() {
+            const modal = document.getElementById('favorites-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function clearFavorites() {
+            favorites = [];
+            saveFavoritesToStorage();
+            updateFavoritesBadge();
+            renderFavoritesModal();
+            renderProducts();
+            showToast('Lista de favoritos vaciada');
+        }
+
+        function renderFavoritesModal() {
+            const container = document.getElementById('favorites-items');
+            updateFavoritesBadge();
+            if (!container) return;
+
+            const favProducts = favorites
+                .map(code => allProducts.find(p => p.code === code))
+                .filter(Boolean);
+
+            if (favProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <div class="w-16 h-16 bg-white border border-slate-200 rounded-full flex items-center justify-center mx-auto text-2xl text-rose-400 mb-3 shadow-2xs">
+                            <i class="fa-regular fa-heart"></i>
+                        </div>
+                        <p class="font-bold text-slate-700">Aún no tienes productos favoritos</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Toca el ícono de corazón en cualquier producto del catálogo para guardarlo aquí.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = favProducts.map(product => {
+                const currency = productCurrencies[product.code] || 'USD';
+                const img = product.images[0] ? getSizedImageUrl(product.images[0], 220) : 'https://placehold.co/120x120/eef3ff/0a369d?text=SP';
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3 shadow-2xs">
+                        <img onclick="closeFavoritesModal(); openProductModal('${escapeHtml(product.code)}')" src="${escapeHtml(img)}" alt="${escapeHtml(product.name)}" referrerpolicy="no-referrer" class="w-16 h-16 sm:w-20 sm:h-20 object-contain bg-slate-50 rounded-xl border border-slate-200 shrink-0 cursor-pointer">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 text-[10px] font-bold">
+                                <span class="text-supplyBlue bg-supplyBlue-soft px-2 py-0.5 rounded-md uppercase">${escapeHtml(product.category)}</span>
+                                <span class="text-slate-400">Cód: ${escapeHtml(product.code)}</span>
+                            </div>
+                            <h4 onclick="closeFavoritesModal(); openProductModal('${escapeHtml(product.code)}')" class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 mt-1 cursor-pointer hover:text-supplyBlue transition">${escapeHtml(product.name)}</h4>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                                <span class="font-display font-extrabold text-sm sm:text-base text-supplyBlue">${formatPrice(product.price, currency)}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openQtyModal('${escapeHtml(product.code)}')" class="bg-supplyBlue hover:bg-supplyBlue-dark text-white font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-cart-plus"></i><span>Agregar</span>
+                                    </button>
+                                    <button onclick="shareProduct('${escapeHtml(product.code)}', event)" title="Compartir producto" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-supplyBlue-soft text-slate-600 hover:text-supplyBlue transition flex items-center justify-center">
+                                        <i class="fa-solid fa-share-nodes text-xs"></i>
+                                    </button>
+                                    <button onclick="toggleFavorite('${escapeHtml(product.code)}', event)" title="Quitar de favoritos" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition flex items-center justify-center">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        async function shareProduct(code, event) {
+            if (event) event.stopPropagation();
+            const product = allProducts.find(p => p.code === code);
+            if (!product) return;
+
+            const shareUrl = `${window.location.origin}${window.location.pathname}?producto=${encodeURIComponent(product.code)}`;
+            const shareText = `${product.name} (Cód: ${product.code}) - ${formatUSD(product.price)} en SupplyParts Venezuela C.A.`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: product.name,
+                        text: shareText,
+                        url: shareUrl
+                    });
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                }
+            }
+
+            copyTextFallback(`${shareText}\n${shareUrl}`);
+            showToast('¡Enlace del producto copiado para compartir!');
         }
 
         // =======================================================
@@ -1722,29 +1996,193 @@
             renderCart();
         }
 
-        function addToCart(code) {
+        // =======================================================
+        // SELECTOR DE CANTIDAD CON LÍMITE DE STOCK
+        // =======================================================
+        function openQtyModal(code) {
             const product = allProducts.find(p => p.code === code);
             if (!product) return;
+
+            const existing = cart.find(item => item.code === code);
+            const alreadyInCart = existing ? existing.qty : 0;
+            const maxAddable = product.stock - alreadyInCart;
+
+            if (maxAddable <= 0) {
+                showToast(`Ya tienes el stock máximo disponible (${product.stock}) en tu cotización`);
+                return;
+            }
+
+            qtyModalState = {
+                code: product.code,
+                qty: 1,
+                max: maxAddable,
+                totalStock: product.stock,
+                alreadyInCart
+            };
+
+            const modal = document.getElementById('qty-selector-modal');
+            const body = document.getElementById('qty-selector-body');
+            if (!modal || !body) return;
+
+            const currency = productCurrencies[product.code] || 'USD';
+            const img = product.images[0] ? getSizedImageUrl(product.images[0], 220) : 'https://placehold.co/120x120/eef3ff/0a369d?text=SP';
+
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <img src="${escapeHtml(img)}" alt="${escapeHtml(product.name)}" referrerpolicy="no-referrer" class="w-14 h-14 object-contain bg-white rounded-lg border border-slate-200 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-bold text-slate-400">Cód: ${escapeHtml(product.code)}</p>
+                            <h4 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug">${escapeHtml(product.name)}</h4>
+                            <span class="text-xs font-extrabold text-supplyBlue block mt-0.5">${formatPrice(product.price, currency)} c/u</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-700">Cantidad a agregar:</span>
+                            <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                Disponible: ${maxAddable} ${escapeHtml(product.unit)}
+                            </span>
+                        </div>
+                        ${alreadyInCart > 0 ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-medium"><i class="fa-solid fa-circle-info mr-1"></i>Ya tienes <strong>${alreadyInCart}</strong> en tu cotización (Stock total: ${product.stock}).</p>` : ''}
+
+                        <div class="flex items-center justify-center gap-2.5 pt-1">
+                            <button id="qty-modal-minus" onclick="stepQtyModal(-1)" disabled class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-lg transition disabled:opacity-40 active:scale-95">-</button>
+                            <input
+                                id="qty-modal-input"
+                                type="number"
+                                min="1"
+                                max="${maxAddable}"
+                                value="1"
+                                inputmode="numeric"
+                                aria-label="Cantidad a agregar"
+                                onfocus="this.select()"
+                                oninput="onQtyModalInput(this.value)"
+                                onkeydown="if(event.key==='Enter'){confirmQtyModal();}"
+                                class="w-24 h-10 text-center text-base font-extrabold bg-white border-2 border-slate-200 rounded-xl focus:outline-none focus:border-supplyBlue focus:ring-2 focus:ring-supplyYellow/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            >
+                            <button id="qty-modal-plus" onclick="stepQtyModal(1)" ${maxAddable <= 1 ? 'disabled' : ''} class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-lg transition disabled:opacity-40 active:scale-95">+</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-supplyBlue-soft/70 border border-blue-100 rounded-xl px-3.5 py-2.5 text-sm">
+                        <span class="font-bold text-slate-600">Subtotal:</span>
+                        <span id="qty-modal-subtotal" class="font-display font-extrabold text-lg text-supplyBlue">${formatPrice(product.price, currency)}</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button onclick="closeQtyModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+                            Cancelar
+                        </button>
+                        <button onclick="confirmQtyModal()" class="flex-1 bg-supplyBlue hover:bg-supplyBlue-dark text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-cart-plus text-supplyYellow"></i>
+                            <span>Agregar al Carrito</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function updateQtyModalUI() {
+            if (!qtyModalState) return;
+            const product = allProducts.find(p => p.code === qtyModalState.code);
+            if (!product) return;
+            const currency = productCurrencies[product.code] || 'USD';
+
+            const input = document.getElementById('qty-modal-input');
+            const minusBtn = document.getElementById('qty-modal-minus');
+            const plusBtn = document.getElementById('qty-modal-plus');
+            const subEl = document.getElementById('qty-modal-subtotal');
+
+            if (input) input.value = String(qtyModalState.qty);
+            if (minusBtn) minusBtn.disabled = qtyModalState.qty <= 1;
+            if (plusBtn) plusBtn.disabled = qtyModalState.qty >= qtyModalState.max;
+            if (subEl) subEl.textContent = formatPrice(product.price * qtyModalState.qty, currency);
+        }
+
+        function stepQtyModal(delta) {
+            if (!qtyModalState) return;
+            const next = qtyModalState.qty + delta;
+            if (next < 1) qtyModalState.qty = 1;
+            else if (next > qtyModalState.max) {
+                qtyModalState.qty = qtyModalState.max;
+                showToast(`Stock máximo disponible para agregar: ${qtyModalState.max}`);
+            } else {
+                qtyModalState.qty = next;
+            }
+            updateQtyModalUI();
+        }
+
+        function onQtyModalInput(rawValue) {
+            if (!qtyModalState) return;
+            const cleaned = String(rawValue || '').replace(/[^\d]/g, '');
+            if (cleaned === '') return;
+            let parsed = parseInt(cleaned, 10);
+            if (!parsed || parsed < 1) parsed = 1;
+            if (parsed > qtyModalState.max) {
+                parsed = qtyModalState.max;
+                showToast(`Stock máximo disponible para agregar: ${qtyModalState.max}`);
+            }
+            qtyModalState.qty = parsed;
+            updateQtyModalUI();
+        }
+
+        function confirmQtyModal() {
+            if (!qtyModalState) return;
+            const input = document.getElementById('qty-modal-input');
+            let finalQty = parseInt(String(input ? input.value : qtyModalState.qty).replace(/[^\d]/g, ''), 10);
+            if (!finalQty || finalQty < 1) finalQty = 1;
+            if (finalQty > qtyModalState.max) finalQty = qtyModalState.max;
+
+            const code = qtyModalState.code;
+            closeQtyModal();
+            addToCart(code, finalQty);
+        }
+
+        function closeQtyModal() {
+            const modal = document.getElementById('qty-selector-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            qtyModalState = null;
+        }
+
+        function addToCart(code, qtyToAdd = 1) {
+            const product = allProducts.find(p => p.code === code);
+            if (!product) return;
+            const amount = Math.max(1, parseInt(qtyToAdd, 10) || 1);
             const existing = cart.find(item => item.code === code);
             if (existing) {
                 if (existing.qty >= product.stock) {
                     showToast(`Stock máximo alcanzado (${product.stock} disponibles)`);
                     return;
                 }
-                existing.qty += 1;
+                const nextQty = Math.min(product.stock, existing.qty + amount);
+                const added = nextQty - existing.qty;
+                existing.qty = nextQty;
+                saveCartToStorage();
+                renderCart();
+                showToast(`+${added}x ${product.name} agregado a la cotización`);
+                return;
             } else {
+                const finalQty = Math.min(product.stock, amount);
                 cart.push({
                     code: product.code,
                     name: product.name,
                     price: product.price,
                     stock: product.stock,
                     image: product.images[0] || '',
-                    qty: 1
+                    qty: finalQty
                 });
+                saveCartToStorage();
+                renderCart();
+                showToast(`${finalQty}x ${product.name} agregado a la cotización`);
             }
-            saveCartToStorage();
-            renderCart();
-            showToast(`${product.name} agregado a la cotización`);
         }
 
         function updateCartQty(code, delta) {
@@ -1770,16 +2208,14 @@
             if (!item) return;
             const live = allProducts.find(p => p.code === code);
             const maxStock = live ? live.stock : item.stock;
-            const parsed = parseInt(String(rawValue || '').replace(/[^\d]/g, ''), 10);
-
-            if (isNaN(parsed) || parsed < 1) {
-                item.qty = 1;
+            let parsed = parseInt(String(rawValue || '').replace(/[^\d]/g, ''), 10);
+            if (!parsed || parsed < 1) {
+                parsed = 1;
             } else if (parsed > maxStock) {
                 showToast(`Stock máximo disponible: ${maxStock}`);
-                item.qty = maxStock;
-            } else {
-                item.qty = parsed;
+                parsed = maxStock;
             }
+            item.qty = parsed;
             saveCartToStorage();
             renderCart();
         }
@@ -1857,15 +2293,15 @@
                                     <button onclick="updateCartQty('${escapeHtml(item.code)}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100">-</button>
                                     <input
                                         type="number"
-                                        inputmode="numeric"
                                         min="1"
                                         max="${maxStock}"
                                         value="${item.qty}"
+                                        inputmode="numeric"
                                         aria-label="Cantidad de ${escapeHtml(item.name)}"
                                         onfocus="this.select()"
                                         onchange="setCartQty('${escapeHtml(item.code)}', this.value)"
                                         onkeydown="if(event.key==='Enter'){this.blur();}"
-                                        class="w-12 h-7 text-center text-xs font-extrabold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-supplyBlue focus:ring-2 focus:ring-supplyBlue/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                        class="w-12 h-7 text-center text-xs font-extrabold bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-supplyBlue focus:ring-2 focus:ring-supplyYellow/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     >
                                     <button onclick="updateCartQty('${escapeHtml(item.code)}', 1)" ${item.qty >= maxStock ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40">+</button>
                                     <button onclick="removeFromCart('${escapeHtml(item.code)}')" title="Eliminar" class="ml-1 w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition flex items-center justify-center">
@@ -1933,7 +2369,6 @@
             if (!badge || !dot || !text) return;
 
             try {
-                // Obtener día y hora actual en Venezuela (America/Caracas)
                 const now = new Date();
                 const veTime = new Intl.DateTimeFormat('en-US', {
                     timeZone: 'America/Caracas',
@@ -1949,8 +2384,8 @@
                 const currentMinutes = (hour % 24) * 60 + minute;
 
                 const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(weekday);
-                const openMinutes = 8 * 60;        // 8:00 AM
-                const closeMinutes = 16 * 60 + 30; // 4:30 PM
+                const openMinutes = 8 * 60;
+                const closeMinutes = 16 * 60 + 30;
                 const isOpen = isWeekday && currentMinutes >= openMinutes && currentMinutes < closeMinutes;
 
                 if (isOpen) {
@@ -1979,7 +2414,7 @@
                 window.location.href = 'admin.html';
                 return;
             }
-
+            pendingProductCodeFromUrl = urlParams.get('producto') || null;
             // Buscadores en tiempo real y tecla Enter
             const searchD = document.getElementById('search-input');
             const searchM = document.getElementById('search-input-mobile');
@@ -1997,8 +2432,12 @@
                 if (e.key !== 'Escape') return;
                 const lb = document.getElementById('image-lightbox');
                 if (lb && !lb.classList.contains('hidden')) { closeImageLightbox(); return; }
+                const qm = document.getElementById('qty-selector-modal');
+                if (qm && !qm.classList.contains('hidden')) { closeQtyModal(); return; }
                 const pm = document.getElementById('product-modal');
                 if (pm && !pm.classList.contains('hidden')) { closeProductModal(); return; }
+                const fm = document.getElementById('favorites-modal');
+                if (fm && !fm.classList.contains('hidden')) { closeFavoritesModal(); return; }
                 const cd = document.getElementById('cart-drawer');
                 if (cd && !cd.classList.contains('hidden')) { closeCart(); return; }
                 closeCategoriesDrawer();
@@ -2017,6 +2456,7 @@
             try { updateStoreStatus(); } catch (e) {}
             try { initCarousel(); } catch (e) {}
             try { renderCart(); } catch (e) {}
+            try { updateFavoritesBadge(); } catch (e) {}
 
             // Actualizar estado de la tienda cada minuto
             setInterval(updateStoreStatus, 60000);
